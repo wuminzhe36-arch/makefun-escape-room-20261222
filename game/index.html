@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Silent Hour — Escape Room</title>
+<link rel="preload" as="image" href="art/room.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -293,12 +294,70 @@
     text-shadow:0 0 34px rgba(243,216,148,.75);font-weight:700}
   .key:disabled{opacity:.4;cursor:default}
   #lockoutMsg{color:#ffab91;text-align:center;min-height:1.4em;margin-top:8px;font-size:clamp(11px,1.05vw,14px)}
+
+  /* ===== v4 perfection pass ===== */
+  .hotspot .spark{width:7px;height:7px;opacity:.55}
+  body:has(#titleOv.open) .hotspot .spark,body:has(#modalOv.open) .hotspot .spark{opacity:0!important;animation:none!important}
+  body:has(#titleOv.open) #hotspots{pointer-events:none}
+  .hotspot[data-id="door"] .tag{left:auto;right:4%;transform:translate(0,4px)}
+  .hotspot[data-id="door"]:hover .tag,.hotspot[data-id="door"].kfocus .tag{transform:translate(0,0)}
+  .hotspot[data-id="window"] .tag,.hotspot[data-id="desk"] .tag{left:6%;transform:translate(0,4px)}
+  .hotspot[data-id="window"]:hover .tag,.hotspot[data-id="desk"]:hover .tag{transform:translate(0,0)}
+  .overlay{transition:opacity .28s ease}
+  .card{animation:cardIn .38s cubic-bezier(.2,1.25,.35,1) both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:none}}
+  #inventory{gap:9px;padding:8px 13px;border-radius:18px}
+  .slot{width:clamp(46px,5.2vw,68px);height:clamp(46px,5.2vw,68px);border-radius:13px;
+    background:radial-gradient(circle at 50% 28%,rgba(255,232,180,.16),rgba(0,0,0,.42) 78%)}
+  .slot svg{width:66%;height:60%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65))}
+  .slot span{font-size:clamp(8px,.74vw,11px);letter-spacing:.04em;line-height:1.05;text-align:center;padding:0 2px}
+  .slot.empty{opacity:.42}.slot.empty span{font-size:14px;color:#8f7c52}
+  .slot.sel{transform:translateY(-4px)}
+  #safeDisplay{color:#ffd98a;background:linear-gradient(180deg,#1d1508,#0f0b05);border-color:#8a6a2e;
+    text-shadow:0 0 14px rgba(255,190,90,.85);font-family:Georgia,serif;font-weight:700}
+  #safeDisplay.err{color:#ff9a8a;text-shadow:0 0 12px rgba(255,120,100,.85)}
+  .leds i.on{background:#ffcf7a;box-shadow:0 0 12px #ffcf7a;border-color:#d8b36a}
+  .journalList{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:none;overflow:visible;padding-right:0}
+  .journalList .entry{margin-bottom:0;padding:12px 15px;position:relative}
+  .journalList .entry .no{position:absolute;top:8px;right:12px;color:#8f7c52;font-size:11px;letter-spacing:.2em}
+  .journalList::-webkit-scrollbar{width:8px}.journalList::-webkit-scrollbar-thumb{background:#6b5322;border-radius:4px}
+  .clockInset{position:absolute;right:12px;bottom:12px;width:118px;height:118px;border-radius:50%;
+    background:radial-gradient(circle at 42% 36%,#f7ead0,#e3cb96 70%,#b08a42);
+    border:5px solid #4a3418;box-shadow:0 12px 26px rgba(0,0,0,.7),inset 0 0 22px rgba(120,85,35,.45)}
+  .clockInset svg{width:100%;height:100%}
+  .artWrap{position:relative}
+  .doorBadges{position:absolute;left:9%;top:16%;display:flex;flex-direction:column;gap:34px;pointer-events:none}
+  .doorBadges span{font-size:10px;letter-spacing:.22em;padding:3px 9px;border-radius:999px;
+    background:rgba(8,12,10,.82);color:#ffab91;border:1px solid rgba(255,171,145,.55)}
+  .doorBadges span.open{color:#b7efc4;border-color:rgba(140,230,160,.6)}
+  .book{background-image:repeating-linear-gradient(180deg,transparent 0 26px,rgba(243,216,148,.28) 26px 28px,transparent 28px 54px)}
+  #winOv .card{background:linear-gradient(180deg,rgba(10,10,8,.72),rgba(10,10,8,.94)),url(art/door.jpg) center/cover}
+  .controls span{backdrop-filter:blur(4px)}
+  @media (max-width:760px){
+    .brand small{display:none}.brand b{font-size:10px;letter-spacing:.14em}
+    #objText{font-size:10px}#steps{display:none}
+    #titleBox{width:86%;margin-left:6%}
+    #titleBox p{font-size:13px;line-height:1.55}
+    .controls{gap:5px;margin:10px 0 12px}.controls span{font-size:9px}
+    .overlay{padding:48px 6px 92px}
+    .safeWrap{grid-template-columns:.85fr 1.15fr;gap:12px}
+    .journalList{grid-template-columns:1fr;max-height:46vh;overflow:auto}
+    .slot{width:42px;height:42px}.slot span{display:none}
+    #toast{max-width:92%;font-size:12px;bottom:17%}
+  }
+  @media (max-aspect-ratio:1/1){
+    #stage{width:100vw;height:100dvh;aspect-ratio:auto;max-height:none}
+    #roomArt{object-position:62% center}
+    #titleBox{width:88%}
+  }
+  button:focus{outline:none}button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+  .lockRow .ic svg{width:34px;height:34px}
 </style>
 </head>
 <body>
 <div id="stage" aria-label="The Silent Hour escape room game">
   <!-- ======================= THE ROOM ======================= -->
-  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night"><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
+  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night" decoding="async" fetchpriority="high"><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
   <div class="vignette"></div><div class="grain"></div>
 
   <!-- hotspots injected by JS -->
@@ -423,25 +482,60 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 
 /* ================= icons ================= */
 const ICON={
- brassKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#e9c877" stroke-width="5" stroke-linecap="round">
-   <circle cx="20" cy="20" r="11"/><path d="M28 28 L52 52 M44 44 l8-3 M38 38 l7-3"/></g>
-   <circle cx="20" cy="20" r="11" fill="none" stroke="#8a6a2e" stroke-width="2"/></svg>`,
- ironKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#c7d2dd" stroke-width="5.5" stroke-linecap="round">
-   <path d="M14 14 h14 v14 h-14Z"/><path d="M26 26 L52 52 M45 45 l9-2 M38 38 l8-2"/></g></svg>`,
- note:`<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="34" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/>
-   <path d="M12 19 L32 36 L52 19" fill="none" stroke="#b08a42" stroke-width="2.5"/>
-   <circle cx="32" cy="40" r="7" fill="#8c2731"/><text x="32" y="45" text-anchor="middle" font-size="11" fill="#f3c9a0" font-family="Georgia">S</text></svg>`,
- matches:`<svg viewBox="0 0 64 64"><rect x="12" y="24" width="40" height="26" rx="3" fill="#7c2d35" stroke="#d8b36a" stroke-width="2.5"/><rect x="12" y="42" width="40" height="6" fill="#3d2c14"/><g stroke="#e9c877" stroke-width="3" stroke-linecap="round"><path d="M24 24 L20 10"/><path d="M34 24 L34 8"/><path d="M44 24 L48 10"/></g><g fill="#ff9a3c"><circle cx="20" cy="9" r="3.4"/><circle cx="34" cy="7" r="3.4"/><circle cx="48" cy="9" r="3.4"/></g></svg>`,
- candle:`<svg viewBox="0 0 64 64"><rect x="24" y="26" width="16" height="30" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/><path d="M24 32 q8 6 16 0" fill="none" stroke="#d9bd83" stroke-width="3"/><rect x="16" y="54" width="32" height="5" rx="2" fill="#8a6a2e"/><path d="M32 12 v10" stroke="#3d2c14" stroke-width="3"/></svg>`,
- litCandle:`<svg viewBox="0 0 64 64"><circle cx="32" cy="16" r="13" fill="rgba(255,180,70,.35)"/><path d="M32 4 q7 9 0 16 q-7-7 0-16" fill="#ffb347"/><path d="M32 10 q4 5 0 10 q-4-5 0-10" fill="#fff3cf"/><rect x="24" y="28" width="16" height="28" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/><rect x="16" y="54" width="32" height="5" rx="2" fill="#8a6a2e"/></svg>`,
- magnifier:`<svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="17" fill="rgba(180,220,255,.25)" stroke="#e9c877" stroke-width="5"/><path d="M40 40 L56 56" stroke="#8a6a2e" stroke-width="8" stroke-linecap="round"/><path d="M18 22 a11 11 0 0 1 7-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
- oil:`<svg viewBox="0 0 64 64"><path d="M27 8 h10 v10 l6 8 v26 a5 5 0 0 1-5 5 h-12 a5 5 0 0 1-5-5 v-26 l6-8Z" fill="rgba(190,150,60,.45)" stroke="#d8b36a" stroke-width="2.5"/><path d="M21 40 h22 v12 a5 5 0 0 1-5 5 h-12 a5 5 0 0 1-5-5Z" fill="#c9973f"/><rect x="25" y="4" width="14" height="7" rx="2" fill="#6b5322"/></svg>`,
- spoon:`<svg viewBox="0 0 64 64"><ellipse cx="24" cy="20" rx="11" ry="14" fill="#c7d2dd" stroke="#7d8b99" stroke-width="2.5" transform="rotate(-30 24 20)"/><path d="M31 31 L52 54" stroke="#aebbc7" stroke-width="6" stroke-linecap="round"/></svg>`,
- oiledKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#e9c877" stroke-width="5.5" stroke-linecap="round"><path d="M14 14 h14 v14 h-14Z"/><path d="M26 26 L52 52 M45 45 l9-2 M38 38 l8-2"/></g><circle cx="47" cy="36" r="3.6" fill="#c9973f"/><circle cx="38" cy="45" r="2.8" fill="#c9973f"/></svg>`,
- lock:open=>`<svg viewBox="0 0 64 64"><path d="M20 30 v-8 a12 12 0 0 1 24 0 ${open?'':'v8'}" fill="none"
-   stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="6" stroke-linecap="round" ${open?'transform="rotate(-24 44 30)"':''}/>
-   <rect x="14" y="30" width="36" height="27" rx="6" fill="${open?'#2e5a3a':'#6b5322'}" stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="2.5"/>
-   <circle cx="32" cy="41" r="4.5" fill="#14100a"/><rect x="30.4" y="41" width="3.2" height="8" fill="#14100a"/></svg>`
+ brassKey:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9ae"/><stop offset=".55" stop-color="#d8a94e"/><stop offset="1" stop-color="#8a6a2e"/></linearGradient></defs>
+   <g fill="none" stroke="url(#gB)" stroke-width="5.5" stroke-linecap="round"><circle cx="19" cy="19" r="11"/><circle cx="19" cy="19" r="5.5" stroke-width="2.4"/><path d="M27 27 L53 53 M45 45 l9-3 M38 38 l8-3"/></g>
+   <circle cx="15" cy="14" r="2.2" fill="#fff3cf"/></svg>`,
+ ironKey:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8eef4"/><stop offset=".6" stop-color="#93a3b2"/><stop offset="1" stop-color="#5a6a78"/></linearGradient></defs>
+   <g fill="none" stroke="url(#gI)" stroke-width="6" stroke-linecap="round"><rect x="12" y="12" width="17" height="17" rx="3"/><path d="M26 26 L53 53 M45 45 l10-2 M37 37 l9-2"/></g>
+   <g fill="#c46a2a" opacity=".85"><circle cx="34" cy="34" r="3"/><circle cx="44" cy="47" r="2.6"/><circle cx="20" cy="15" r="2.4"/><circle cx="50" cy="50" r="2.2"/></g></svg>`,
+ note:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d4"/><stop offset="1" stop-color="#e6cf9c"/></linearGradient></defs>
+   <rect x="8" y="15" width="48" height="36" rx="3" fill="url(#gP)" stroke="#a87f3d" stroke-width="2.5"/>
+   <path d="M10 18 L32 37 L54 18" fill="none" stroke="#a87f3d" stroke-width="2.5"/>
+   <path d="M10 49 L26 34 M54 49 L38 34" stroke="#c9ab6a" stroke-width="1.8"/>
+   <circle cx="32" cy="40" r="8" fill="#8c2731" stroke="#5f1620" stroke-width="1.6"/>
+   <text x="32" y="45" text-anchor="middle" font-size="12" fill="#f3c9a0" font-family="Georgia">S</text></svg>`,
+ matches:`<svg viewBox="0 0 64 64"><g stroke="#e9c877" stroke-width="3.4" stroke-linecap="round"><path d="M23 26 L18 9"/><path d="M33 26 L33 7"/><path d="M43 26 L48 9"/></g>
+   <g fill="#e25822"><ellipse cx="17" cy="8" rx="3.6" ry="4.6"/><ellipse cx="33" cy="6" rx="3.6" ry="4.6"/><ellipse cx="49" cy="8" rx="3.6" ry="4.6"/></g>
+   <rect x="10" y="25" width="44" height="29" rx="3" fill="#7c2d35" stroke="#d8b36a" stroke-width="2.5"/>
+   <rect x="10" y="25" width="44" height="9" fill="#93343f"/><rect x="10" y="45" width="44" height="7" fill="#3d2c14"/>
+   <text x="32" y="43" text-anchor="middle" font-size="9" letter-spacing="2" fill="#f3d894" font-family="Georgia">MATCHES</text></svg>`,
+ candle:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6da"/><stop offset=".6" stop-color="#ecd9ae"/><stop offset="1" stop-color="#c9ab6a"/></linearGradient></defs>
+   <ellipse cx="32" cy="57" rx="17" ry="4.5" fill="#6b5322"/><rect x="15" y="53" width="34" height="5" rx="2.5" fill="#8a6a2e"/>
+   <rect x="23" y="24" width="18" height="31" rx="3" fill="url(#gC)" stroke="#a87f3d" stroke-width="2"/>
+   <path d="M23 31 q4 7 7 1 q3 8 6 1 q3 5 5-1" fill="#fbf0d4"/>
+   <path d="M32 13 v9" stroke="#3d2c14" stroke-width="3" stroke-linecap="round"/></svg>`,
+ litCandle:`<svg viewBox="0 0 64 64"><circle cx="32" cy="15" r="15" fill="rgba(255,180,70,.32)"/><circle cx="32" cy="15" r="9" fill="rgba(255,205,110,.4)"/>
+   <path d="M32 2 q8 10 0 19 q-8-9 0-19" fill="#ff9a3c"/><path d="M32 9 q4.5 6 0 12 q-4.5-6 0-12" fill="#fff3cf"/>
+   <ellipse cx="32" cy="57" rx="17" ry="4.5" fill="#6b5322"/><rect x="15" y="53" width="34" height="5" rx="2.5" fill="#8a6a2e"/>
+   <rect x="23" y="27" width="18" height="28" rx="3" fill="#f2e3c2" stroke="#a87f3d" stroke-width="2"/>
+   <path d="M23 34 q4 7 7 1 q3 8 6 1 q3 5 5-1" fill="#fbf0d4"/></svg>`,
+ magnifier:`<svg viewBox="0 0 64 64"><defs><radialGradient id="gM" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="rgba(220,240,255,.5)"/><stop offset="1" stop-color="rgba(120,170,220,.16)"/></radialGradient></defs>
+   <path d="M40 40 L57 57" stroke="#5a3d16" stroke-width="9" stroke-linecap="round"/>
+   <path d="M40 40 L57 57" stroke="#8a6a2e" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="27" cy="27" r="18" fill="url(#gM)" stroke="#d8a94e" stroke-width="5.5"/>
+   <circle cx="27" cy="27" r="18" fill="none" stroke="#ffe9ae" stroke-width="1.4"/>
+   <path d="M16 21 a13 13 0 0 1 8-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+ oil:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b95a"/><stop offset="1" stop-color="#9a6d24"/></linearGradient></defs>
+   <path d="M27 10 h10 v9 l7 9 v24 a6 6 0 0 1-6 6 h-12 a6 6 0 0 1-6-6 v-24 l7-9Z" fill="rgba(230,205,150,.28)" stroke="#d8b36a" stroke-width="2.5"/>
+   <path d="M20 39 q6-3 12 0 q6 3 12 0 v13 a6 6 0 0 1-6 6 h-12 a6 6 0 0 1-6-6Z" fill="url(#gO)"/>
+   <rect x="24" y="4" width="16" height="8" rx="2" fill="#6b5322" stroke="#d8b36a"/>
+   <path d="M25 30 v20" stroke="rgba(255,246,218,.75)" stroke-width="3" stroke-linecap="round"/>
+   <text x="32" y="52" text-anchor="middle" font-size="9" letter-spacing="1.5" fill="#2c1e0c" font-family="Georgia">OIL</text></svg>`,
+ spoon:`<svg viewBox="0 0 64 64"><defs><radialGradient id="gS" cx=".38" cy=".34" r=".85"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".65" stop-color="#b9c7d4"/><stop offset="1" stop-color="#7d8b99"/></radialGradient></defs>
+   <path d="M31 31 L54 56" stroke="#93a3b2" stroke-width="6.5" stroke-linecap="round"/>
+   <ellipse cx="23" cy="19" rx="12" ry="15" fill="url(#gS)" stroke="#7d8b99" stroke-width="2.2" transform="rotate(-32 23 19)"/>
+   <ellipse cx="21" cy="17" rx="6.5" ry="9" fill="rgba(255,255,255,.55)" transform="rotate(-32 21 17)"/></svg>`,
+ oiledKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#e9c877" stroke-width="6" stroke-linecap="round"><rect x="12" y="12" width="17" height="17" rx="3"/><path d="M26 26 L53 53 M45 45 l10-2 M37 37 l9-2"/></g>
+   <g fill="#e8b95a"><path d="M47 30 q4 6 0 9 q-4-3 0-9"/><path d="M36 42 q3.4 5 0 7.6 q-3.4-2.6 0-7.6"/><circle cx="53" cy="44" r="2.4"/></g>
+   <path d="M14 14 l6 6" stroke="#fff3cf" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+ lock:open=>`<svg viewBox="0 0 64 64"><defs><linearGradient id="gL${open?1:0}" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="${open?'#c9a24e':'#e9c877'}"/><stop offset="1" stop-color="${open?'#6e521f':'#8a6a2e'}"/></linearGradient></defs>
+   <path d="M20 31 v-9 a12 12 0 0 1 24 0 ${open?'':'v9'}" fill="none" stroke="#c7d2dd" stroke-width="6.5" stroke-linecap="round"
+     ${open?'transform="rotate(-28 44 31)"':''}/>
+   <rect x="13" y="30" width="38" height="28" rx="6" fill="${open?'#a87f3d':'#c9a24e'}" stroke="#4a3418" stroke-width="2.2"/>
+   <rect x="13" y="30" width="38" height="7" rx="3.5" fill="rgba(255,243,207,.45)"/>
+   <circle cx="32" cy="42" r="4.6" fill="#241a08"/><rect x="30.3" y="42" width="3.4" height="8.5" rx="1.6" fill="#241a08"/>
+   ${open?'<path d="M20 52 l4 4 l8-9" fill="none" stroke="#2e5a3a" stroke-width="3" stroke-linecap="round"/>':''}</svg>`
 };
 function renderLocks(){
   const g=$('#lockIcons');g.innerHTML='';
@@ -485,7 +579,7 @@ const JOURNAL={
 function addJournal(id){if(!state.journal.includes(id))state.journal.push(id);}
 function openJournal(){
   SFX.paper();
-  const body=state.journal.length?state.journal.map(id=>`<div class="entry"><b>${JOURNAL[id][0]}</b><p>${JOURNAL[id][1]}</p></div>`).join('')
+  const body=state.journal.length?state.journal.map((id,i)=>`<div class="entry"><span class="no">${String(i+1).padStart(2,'0')}</span><b>${JOURNAL[id][0]}</b><p>${JOURNAL[id][1]}</p></div>`).join('')
     :'<p>No clues yet. Examine the room — everything you learn is copied here, verbatim.</p>';
   openModal(`<h2>JOURNAL</h2><div class="sub">Clues found · ${state.journal.length} of ${Object.keys(JOURNAL).length}</div>
    <div class="journalList">${body}</div>
@@ -502,7 +596,7 @@ function objective(){
   else if(state.oiled)t='Unlock the door\u2019s three locks with the oiled key';
   else if(has('ironKey'))t=has('oil')?'The iron key is rusted solid — combine it with the oil vial':'The iron key is rusted solid — find something to free it (the books?)';
   else if(state.safeOpen)t='Take the iron key from the safe';
-  else if(state.noteHeat&&state.paintMag)t='Deduce the safe code from your journal: corrected hour + mirrored minutes';
+  else if(state.noteHeat&&state.paintMag)t='Both corrections found — deduce the safe code from your journal';
   else if(!has('brassKey')&&!state.cabinetOpen)t='Search the study — two chains: the desk, and the bookshelf/fireplace';
   else if(!state.noteRead)t='Open the glass cabinet with the brass key and read the note';
   else if(!state.noteHeat&&!state.paintMag)t='Two corrections to find: warm the note; magnify the painting (either order)';
@@ -544,7 +638,7 @@ const SFX={
   click:()=>tone(660,.06,'triangle',.05),
   paper:()=>noiseBurst(.22,.07,2400),
   jingle:()=>{[1568,2093,2637].forEach((f,i)=>tone(f,.22,'sine',.07,null,i*.07));},
-  unlock:()=>{noiseBurst(.1,.16,700);tone(196,.18,'square',.06,98,.02);tone(880,.12,'triangle',.06,null,.1);},
+  unlock:(n=0)=>{noiseBurst(.1,.16,700);tone(196+n*40,.18,'square',.06,98+n*20,.02);tone(880+n*120,.14,'triangle',.06,null,.1);},
   rattle:()=>{[0,.09,.18].forEach(d=>noiseBurst(.05,.1,1600,d));},
   beep:()=>tone(1180,.07,'square',.045),
   error:()=>{tone(220,.22,'sawtooth',.07,185);tone(185,.26,'sawtooth',.07,150,.12);},
@@ -575,7 +669,7 @@ function renderInv(popId=null){
     if(id){d.className='slot item'+(state.sel===id?' sel':'')+(id===popId?' pop':'');
       d.innerHTML=ITEMS[id].icon+`<span>${ITEMS[id].name}</span>`;
       d.title=ITEMS[id].name;d.setAttribute('role','button');d.tabIndex=0;
-      d.onclick=()=>clickItem(id);
+      d.onclick=()=>clickItem(id);d.oncontextmenu=e=>{e.preventDefault();inspectItem(id);};
       d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickItem(id);}};
     }else{d.className='slot empty';d.innerHTML='<span style="opacity:.55">·</span>';}
     box.appendChild(d);
@@ -597,6 +691,18 @@ function tryCombine(a,b){
     :'Those two do not belong together. Think about what each is <i>for</i>.';
   toast('✕ '+why,3600);return false;
 }
+
+const ITEM_DESC={brassKey:'A small brass key, teeth unworn. One little lock in this room is waiting for it.',
+ matches:'A box of matches. Something unlit wants them.',
+ candle:'A fat wax candle, wick unburnt. It wants a flame — and then, perhaps, paper held close.',
+ litCandle:'A steady flame. Warmth reveals what cold light cannot.',
+ note:'The sealed note. Click it to re-read; hold it to candlelight and it says more.',
+ magnifier:'A brass-rimmed lens. Small writing, somewhere, is about to confess.',
+ oil:'Machine oil, amber and patient. Rust fears it.',
+ spoon:'A polished silver spoon. Tableware, not a lockpick — however it gleams.',
+ ironKey:'A heavy iron door key, furred orange with rust. It will not turn like this.',
+ oiledKey:'The iron key, oiled and turning sweetly. Three locks await.'};
+function inspectItem(id){SFX.paper();toast(`<b>${ITEMS[id].name}</b> — ${ITEM_DESC[id]||''}`,4200);}
 function clickItem(id){
   audio();SFX.click();
   if(state.sel&&state.sel!==id){
@@ -641,7 +747,7 @@ function setKFocus(i){kFocus=i;$$('.hotspot').forEach((b,j)=>b.classList.toggle(
 function openModal(html){$('#modalCard').innerHTML=
   `<button class="closeX" id="modalClose" aria-label="Close">✕</button>`+html;
   $('#modalOv').classList.add('open');
-  $('#modalClose').onclick=()=>{SFX.click();closeModal();};}
+  $('#modalClose').onclick=()=>{SFX.click();closeModal();};$('#modalCard').tabIndex=-1;$('#modalCard').focus({preventScroll:true});}
 function closeModal(){$('#modalOv').classList.remove('open');state.code='';}
 const modalOpen=()=>$('#modalOv').classList.contains('open');
 
@@ -677,7 +783,7 @@ function openDrawer(){
   const tb=$('#takeBrass');if(tb)tb.onclick=()=>{state.brassTaken=true;give('brassKey');give('matches');SFX.jingle();closeModal();
     toast('🗝 <b>Brass key</b> and <b>matches</b> added. What does the key open — and what wants lighting?');};
   const ts=$('#takeSpoon');if(ts)ts.onclick=()=>{state.spoonTaken=true;give('spoon');SFX.click();openDrawer();
-    toast('🥄 Spoon acquired. The cat, somewhere, is unimpressed.');};
+    toast('🥄 Spoon acquired. Somewhere, a butler is unimpressed.');};
 }
 function openCabinet(){
   if(!state.cabinetOpen){
@@ -755,7 +861,11 @@ function openPainting(magnified=false){
 function openClock(){
   state.clockSeen=true;addJournal('clock');
   openModal(`<h2>THE GRANDFATHER CLOCK</h2><div class="sub">It is not ticking</div>
-   <div class="split"><div class="art">${ART.clock}</div>
+   <div class="split"><div class="artWrap"><div class="art">${ART.clock}</div><div class="clockInset" aria-label="Clock hands frozen at 11:47"><svg viewBox="0 0 100 100">
+   ${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<line x1="50" y1="7" x2="50" y2="${a%90?12:15}" stroke="#5a3d16" stroke-width="${a%90?1.6:3}" transform="rotate(${a} 50 50)"/>`).join('')}
+   <line x1="50" y1="50" x2="50" y2="27" stroke="#2c1e0c" stroke-width="5" stroke-linecap="round" transform="rotate(353.5 50 50)"/>
+   <line x1="50" y1="50" x2="50" y2="15" stroke="#2c1e0c" stroke-width="3.4" stroke-linecap="round" transform="rotate(282 50 50)"/>
+   <circle cx="50" cy="50" r="4" fill="#8a6a2e"/></svg></div></div>
    <div><p>The pendulum hangs motionless. The hands stopped at
    <b style="color:#f3d894;font-size:1.25em">11:47</b> — thirteen minutes to midnight,
    the hour this house fell silent.</p>
@@ -787,10 +897,10 @@ function openSafe(){
          ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
          <button class="key wide" data-k="C">CLEAR</button>
          <button class="key" data-k="0">0</button>
-         <button class="key wide" data-k="E" style="color:#9fe8b0">OPEN ⏎</button>
+         <button class="key wide" data-k="E" style="color:#ffcf7a">TURN ⏎</button>
        </div>
        <p style="text-align:center;margin-top:12px;color:#c4b088;font-size:clamp(11px,1.05vw,14px)">
-       ${state.noteHeat&&state.paintMag?'Corrected hour, mirrored minutes — your journal (J) has both. Deduce, do not guess.'
+       ${state.noteHeat&&state.paintMag?'Both corrections are in your journal (J). Combine them — deduce, do not guess.'
          :state.noteRead?'“Not as the clock shows it.” Two corrections — have you found both?'
                        :'A four-number code, deduced from clues — guessing locks the keypad briefly.'}</p>
        <div id="lockoutMsg"></div>
@@ -829,7 +939,7 @@ function submitCode(){
   if(state.code===CODE){
     state.safeOpen=true;state.code='';addJournal('safe');renderLocks();renderObjective();SFX.safeOpen();
     const art=document.querySelector('.safeDoor');if(art)art.classList.add('safeOpenAnim');
-    toast('🔓 <b>Clunk.</b> Corrected hour, mirrored minutes — the safe swings open…',3000);
+    toast('🔓 <b>Clunk.</b> The deduction holds — the safe swings open…',3000);
     setTimeout(openSafe,900);
   }else{
     SFX.error();state.wrong++;state.codeWrong++;
@@ -853,7 +963,7 @@ function openDoor(){
   const all=state.locks.every(Boolean),n=state.locks.filter(Boolean).length;
   openModal(`<h2>THE STUDY DOOR</h2><div class="sub">${all?'All three locks are open':n+' of 3 locks open'}</div>
    <div class="split">
-     <div class="doorArt">${ART.door}</div>
+     <div class="doorArt">${ART.door}<div class="doorBadges">${state.locks.map(o=>`<span class="${o?'open':''}">${o?'OPEN ✓':'LOCKED'}</span>`).join('')}</div></div>
      <div>
        ${LOCK_NAMES.map(([name,desc],i)=>`
        <div class="lockRow ${state.locks[i]?'open':''}">
@@ -877,7 +987,7 @@ function openDoor(){
       toast('🔒 The rusty key enters, grinds — and will not turn. <b>Oil it first</b> (select key, click oil vial).',4200);return;}
     if(!has('oiledKey')){SFX.rattle();
       toast(state.sel==='spoon'?'🥄 The spoon bends alarmingly. It is a spoon.':'🔒 It rattles, but holds. You need the <b>iron key</b>, freed of rust.');return;}
-    state.locks[i]=true;state.sel=null;renderInv();renderLocks();renderObjective();SFX.unlock();
+    state.locks[i]=true;state.sel=null;renderInv();renderLocks();renderObjective();SFX.unlock(i);
     const left=state.locks.filter(x=>!x).length;
     toast(left?`🔓 <b>${LOCK_NAMES[i][0]}</b> opens. ${left} lock${left>1?'s':''} to go.`
               :'🔓 The last lock sighs open. Dawn is on the other side of that door.',3200);
@@ -893,9 +1003,9 @@ function winGame(){
   setTimeout(()=>{
     SFX.win();
     const secs=Math.floor(state.elapsed);
-    const timePen=secs*(state.mode==='hard'?3:2);
-    const score=Math.max(100,2000-timePen-state.hintCost-state.wrong*50+(state.mode==='hard'?300:0));
-    const rank=score>=1600?'S':score>=1250?'A':score>=850?'B':'C';
+    const timePen=secs*(state.mode==='hard'?2:1);
+    const score=Math.max(100,2000-timePen-state.hintCost-state.wrong*35+(state.mode==='hard'?300:0));
+    const rank=score>=1650?'S':score>=1300?'A':score>=900?'B':'C';
     const stars=rank==='S'||rank==='A'?3:rank==='B'?2:1;
     $('#winRank').textContent=rank;
     $('#winWrong').textContent=state.wrong;
@@ -949,7 +1059,7 @@ function pressBook(id){
 function openFireplace(){
   state.verseSeen=true;addJournal('verse');SFX.click();
   openModal(`<h2>THE FIREPLACE</h2><div class="sub">A low, well-kept fire</div>
-   <div class="split"><div class="art">${flavorArt('🔥',['#7a3a16','#1c0e06'])}</div>
+   <div class="split"><div class="art"><div class="crop" style="background-image:url(art/room.jpg);background-position:50% 72%"></div></div>
    <div><p>Someone tended this room recently. Carved into the mantel, worn smooth
    by thumbs:</p>
    <p style="margin:.7em 0;font-style:italic;color:#f3d894">“First <b>ember</b>, then <b>moon</b>,
@@ -959,19 +1069,19 @@ function openFireplace(){
    <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Warm your hands, move on</button></div></div></div>`);
 }
 const FLAVOR={
- window:['THE MOONLIT WINDOW','🌙',['#274156','#0a1830'],
+ window:['THE MOONLIT WINDOW','6% 22%',null,
    'Barred with iron, frosted at the corners — and the bars are set in stone, not wood. Not an exit, however long you stare. The door, and only the door.'],
- armchair:['THE ARMCHAIR','🛋',['#2e6b57','#10241c'],
+ armchair:['THE ARMCHAIR','96% 88%',null,
    'Still warm, or is that your imagination? A cushion, a cooling cup of tea, a book left open face-down. Whoever sat here left in no hurry at all.'],
- rug:['THE RUG & THE CAT','🐈‍⬛',['#7c2d35','#2c0f14'],
-   'A Persian rug, a sleeping cat, one ear twitching at the fire. Under the rug: floorboards, nailed and ordinary — no trapdoor, whatever the novels promise. The cat judges you and sleeps on.'],
- plant:['THE FERN','🌿',['#2e6b4a','#0e2418'],
+ rug:['THE RUG','55% 98%',null,
+   'A Persian rug, worn thin by years of pacing. Under it: floorboards, nailed and ordinary — no trapdoor, whatever the novels promise.'],
+ plant:['THE FERN','98% 62%',null,
    'Thriving, smug, and entirely innocent. You check the pot anyway. Soil. A fern is a fern.']
 };
 function openFlavor(id){
-  const[t,glyph,bg,text]=FLAVOR[id];SFX.click();
+  const[t,pos,bg,text]=FLAVOR[id];SFX.click();
   openModal(`<h2>${t}</h2><div class="sub">You take a closer look</div>
-   <div class="split"><div class="art">${flavorArt(glyph,bg)}</div>
+   <div class="split"><div class="art"><div class="crop" style="background-image:url(art/room.jpg);background-position:${pos}"></div></div>
    <div><p>${text}</p>
    <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Back to searching</button></div></div></div>`);
 }
@@ -1136,7 +1246,7 @@ function sceneSetup(n,play){
     state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
     state.candleTaken=state.magTaken=state.paintSeen=state.paintMag=state.clockSeen=true;
     state.journal=['clock','note','heat','painting','paintMag'];state.elapsed=252;
-    renderAll();openSafe();state.code='08';renderCode();return;}
+    renderAll();openSafe();state.code='';renderCode();return;}
   if(n===3){state.inv=['brassKey','litCandle','note','magnifier'];
     state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
     state.candleTaken=state.magTaken=state.paintSeen=state.paintMag=state.clockSeen=
@@ -1148,7 +1258,7 @@ function sceneSetup(n,play){
     state.paintMag=state.clockSeen=state.booksSolved=state.oilTaken=
     state.safeOpen=state.ironTaken=state.oiled=true;
     state.journal=Object.keys(JOURNAL);
-    state.locks=[true,true,true];state.elapsed=386;
+    state.locks=[true,true,false];state.elapsed=386;
     renderAll();openDoor();return;}
   renderAll();
 }
