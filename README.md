@@ -1,5 +1,9 @@
 # THE SILENT HOUR — Escape Room (v4)
 
+[![make.fun](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+
 An original, fully offline escape-room game in a single static HTML file
 (plus painted room art in `game/art/`). You wake in a lamplit Victorian
 study: a stopped clock, a sealed note, five odd books — and a door with
