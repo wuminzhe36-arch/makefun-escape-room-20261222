@@ -352,12 +352,52 @@
   }
   button:focus{outline:none}button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
   .lockRow .ic svg{width:34px;height:34px}
+
+  /* ===== v5 perfection pass ===== */
+  #clockFace{position:absolute;left:69.45%;top:27.1%;width:5.25%;aspect-ratio:1;z-index:3;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 42% 34%,#e6d2a2,#c8a96a 62%,#7d5c28);
+    border:.32vw solid #3a2812;box-shadow:0 .4vw 1vw rgba(0,0,0,.75),inset 0 0 1.2vw rgba(90,60,20,.55);
+    filter:sepia(.45) saturate(.72) brightness(.8);opacity:.94;mix-blend-mode:multiply}
+  #clockFace svg{width:100%;height:100%;display:block}
+  .overlay{background:radial-gradient(92% 92% at 50% 44%,rgba(4,7,11,.05),rgba(3,5,8,.48));backdrop-filter:none;
+    padding:46px 0 96px}
+  .card{width:min(820px,90%);padding:clamp(13px,2vw,26px);
+    background:linear-gradient(160deg,rgba(38,32,23,.96),rgba(17,15,12,.96) 55%,rgba(11,10,8,.97))}
+  .card h2{font-size:clamp(18px,2.25vw,31px)}
+  .card .sub{margin:4px 0 11px}
+  .safeDoor{max-height:52vh}
+  .slot.item{background:
+    radial-gradient(circle at 50% 24%,rgba(255,238,190,.24),transparent 58%),
+    repeating-linear-gradient(115deg,rgba(255,240,200,.045) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,rgba(74,58,32,.72),rgba(12,12,14,.92) 72%)}
+  .slot svg{filter:saturate(1.14) contrast(1.06) drop-shadow(0 4px 5px rgba(0,0,0,.72))}
+  .slot.item::after{content:"";position:absolute;inset:3px;border-radius:10px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,248,220,.16),transparent 42%,rgba(0,0,0,.24));
+    box-shadow:inset 0 1px 0 rgba(255,243,207,.28)}
+  .slot.item:hover svg{transform:scale(1.07) rotate(-1deg)}
+  .slot svg{transition:transform .18s ease}
+  #toast{bottom:16.2%}
+  @media (max-width:760px){
+    .overlay{padding:44px 4px 76px}.card{width:96%;padding:13px 12px}
+    .safeWrap{grid-template-columns:.72fr 1.28fr;gap:9px}
+    .lockRow{padding:9px 10px;gap:9px}.lockRow .ic{width:40px;height:40px}
+    #inventory{gap:5px;padding:6px 8px;max-width:98vw}
+    #inventory .lab{display:none}
+    .slot{width:39px;height:39px}
+    #clockFace{border-width:2px}
+  }
+  @media (max-aspect-ratio:1/1){
+    #clockFace{left:69.45%;top:27.1%}
+    #titleBox{margin-top:8vh}
+    .card{max-height:calc(100dvh - 128px)}
+  }
 </style>
 </head>
 <body>
 <div id="stage" aria-label="The Silent Hour escape room game">
   <!-- ======================= THE ROOM ======================= -->
-  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night" decoding="async" fetchpriority="high"><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
+  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night" decoding="async" fetchpriority="high"><div id="clockFace" aria-hidden="true"><svg viewBox="0 0 100 100"><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(30 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(60 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(120 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(150 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(210 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(240 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(300 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(330 50 50)"/><line x1="50" y1="50" x2="50" y2="28" stroke="#241a08" stroke-width="5.2" stroke-linecap="round" transform="rotate(353.5 50 50)"/><line x1="50" y1="50" x2="50" y2="14" stroke="#241a08" stroke-width="3.4" stroke-linecap="round" transform="rotate(282 50 50)"/><circle cx="50" cy="50" r="4.2" fill="#8a6a2e" stroke="#3a2812"/></svg></div><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
   <div class="vignette"></div><div class="grain"></div>
 
   <!-- hotspots injected by JS -->
@@ -616,16 +656,21 @@ function toast(html,ms=3400){const t=$('#toast');t.innerHTML=html;t.classList.ad
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 
 /* ================= audio (synthesised, offline) ================= */
-let AC=null,ambientGain=null;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+let AC=null,ambientGain=null,master=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=.9;
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=5;
+    master.connect(comp).connect(AC.destination);}catch(e){}}
   if(AC&&AC.state==='suspended')AC.resume();return AC;}
+const out=()=>master||AC.destination;
 function tone(f,dur=0.15,type='sine',vol=0.12,slideTo=null,delay=0){
   if(state.muted||!audio())return;const t=AC.currentTime+delay;
   const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.012);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+0.05);}
+  o.connect(g).connect(out());o.start(t);o.stop(t+dur+0.05);}
 function noiseBurst(dur=0.12,vol=0.14,freq=900,delay=0){
   if(state.muted||!audio())return;const t=AC.currentTime+delay;
   const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
@@ -633,7 +678,7 @@ function noiseBurst(dur=0.12,vol=0.14,freq=900,delay=0){
   const src=AC.createBufferSource();src.buffer=buf;
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
   const g=AC.createGain();g.gain.value=vol;
-  src.connect(f).connect(g).connect(AC.destination);src.start(t);}
+  src.connect(f).connect(g).connect(out());src.start(t);}
 const SFX={
   click:()=>tone(660,.06,'triangle',.05),
   paper:()=>noiseBurst(.22,.07,2400),
@@ -656,9 +701,10 @@ function startAmbient(){
   const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
   ambientGain=AC.createGain();ambientGain.gain.value=state.muted?0:0.028;
-  src.connect(f).connect(ambientGain).connect(AC.destination);src.start();
-  setInterval(()=>{if(state.started&&!state.paused&&!state.muted&&Math.random()<0.55)
-    noiseBurst(.03,.018,2800);},700);
+  src.connect(f).connect(ambientGain).connect(out());src.start();
+  setInterval(()=>{if(state.started&&!state.paused&&!state.muted){
+    if(Math.random()<0.72)noiseBurst(.025+Math.random()*.05,.012+Math.random()*.02,1900+Math.random()*1800);
+    if(Math.random()<0.16)noiseBurst(.09,.026,750);}},620);
 }
 
 /* ================= inventory ================= */
