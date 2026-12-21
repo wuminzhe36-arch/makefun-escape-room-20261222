@@ -260,6 +260,39 @@
   .safeDoor::before,.safeDoor::after{display:none!important}
   body:has(#titleOv.open) #inventory{opacity:0;pointer-events:none}
   .key{background:linear-gradient(180deg,#3a3428,#1c1913);border-color:rgba(216,179,106,.45)}
+  /* v3 */
+  .slot{width:clamp(40px,4.6vw,60px);height:clamp(40px,4.6vw,60px)}
+  .modeRow{display:flex;gap:10px;margin:4px 0 14px}
+  .modeBtn{cursor:pointer;font-family:Georgia,serif;letter-spacing:.08em;font-size:clamp(11px,1.05vw,15px);
+    color:#e6d5a8;background:rgba(10,14,20,.72);border:1px solid rgba(216,179,106,.4);border-radius:999px;padding:.5em 1.2em;transition:.15s}
+  .modeBtn:hover{border-color:var(--gold2)}
+  .modeBtn.sel{background:linear-gradient(180deg,#f7e2a4,#d8b36a);color:#241a08;border-color:#ffe9ae;font-weight:700}
+  .journalList{text-align:left;max-height:52vh;overflow:auto;padding-right:6px}
+  .journalList .entry{border-left:3px solid var(--gold);background:rgba(255,240,200,.05);
+    border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:10px}
+  .journalList .entry b{color:var(--gold2);letter-spacing:.06em}
+  .journalList .entry p{font-size:clamp(12px,1.15vw,16px);margin-top:3px}
+  .bookRow{display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:18px 0 6px;flex-wrap:wrap}
+  .book{cursor:pointer;width:74px;height:150px;border-radius:6px 10px 10px 6px;border:1px solid rgba(255,240,200,.35);
+    color:#f7ecd2;font-family:Georgia,serif;writing-mode:vertical-rl;font-size:15px;letter-spacing:.22em;
+    display:flex;align-items:center;justify-content:center;transition:.15s;box-shadow:inset 6px 0 10px rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.5)}
+  .book:hover{transform:translateY(-8px);border-color:var(--gold2)}
+  .book.done{transform:translateY(-14px);box-shadow:0 0 18px rgba(243,216,148,.65),inset 6px 0 10px rgba(0,0,0,.4)}
+  .seqDots{display:flex;gap:8px;justify-content:center;margin:8px 0}
+  .seqDots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--gold);display:block}
+  .seqDots i.on{background:var(--gold2);box-shadow:0 0 10px var(--gold2)}
+  .zoomArt{overflow:hidden;border-radius:12px;border:1px solid rgba(216,179,106,.4)}
+  .zoomArt .crop{min-height:300px;transform:scale(1.9);transform-origin:52% 30%}
+  .heatReveal{animation:heatIn 1.6s ease both}
+  @keyframes heatIn{from{opacity:0;filter:blur(6px) sepia(1)}to{opacity:1;filter:none}}
+  .lockRow.justOpened{animation:unlockPop .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes unlockPop{0%{transform:scale(.96);box-shadow:0 0 0 rgba(159,232,176,0)}45%{transform:scale(1.03);box-shadow:0 0 26px rgba(159,232,176,.55)}100%{transform:scale(1)}}
+  .safeOpenAnim{animation:safeSwing 1s ease both}
+  @keyframes safeSwing{from{transform:perspective(700px) rotateY(0)}to{transform:perspective(700px) rotateY(-14deg) scale(1.02)}}
+  #winRank{font-size:clamp(54px,7vw,92px);line-height:1;color:var(--gold2);
+    text-shadow:0 0 34px rgba(243,216,148,.75);font-weight:700}
+  .key:disabled{opacity:.4;cursor:default}
+  #lockoutMsg{color:#ffab91;text-align:center;min-height:1.4em;margin-top:8px;font-size:clamp(11px,1.05vw,14px)}
 </style>
 </head>
 <body>
@@ -277,6 +310,7 @@
     <div id="objective"><div class="pill"><span class="dot"></span><span id="objText">Find a way out of the study</span>
       <span id="steps"></span></div></div>
     <div id="timer" title="Elapsed time">00:00</div>
+    <button class="hbtn" id="btnJournal" title="Journal (J)" aria-label="Journal">✎</button>
     <button class="hbtn" id="btnHint" title="Hint (H)" aria-label="Hint">?</button>
     <button class="hbtn" id="btnSound" title="Sound on/off (M)" aria-label="Toggle sound">♪</button>
     <button class="hbtn" id="btnPause" title="Pause (P / Esc)" aria-label="Pause">❚❚</button>
@@ -296,13 +330,18 @@
       <div class="rule"></div>
       <p>The study door has locked itself behind you — three locks, no key in sight.
          Somewhere among the books, the firelight and the stopped clock is everything
-         you need. Search the room, follow the clues, and be out before the house wakes.</p>
+         you need — but nothing here means quite what it first seems. Combine what you
+         find, cross-check every clue, and be out before the house wakes.</p>
       <div class="controls">
-        <span><b>Click</b> objects to search</span><span><b>Tab / ← →</b> + <b>Enter</b> keyboard play</span>
-        <span><b>H</b> hint</span><span><b>P</b> pause</span><span><b>R</b> restart</span><span><b>M</b> sound</span>
+        <span><b>Click</b> objects to search</span><span><b>Select item → click item/object</b> combine &amp; use</span>
+        <span><b>J</b> journal</span><span><b>H</b> hint (3 tiers)</span><span><b>P</b> pause</span><span><b>M</b> sound</span>
+      </div>
+      <div class="modeRow" role="radiogroup" aria-label="Difficulty">
+        <button class="modeBtn sel" id="modeNormal">Normal</button>
+        <button class="modeBtn" id="modeHard">Hard — 3 hints, harsher scoring</button>
       </div>
       <button class="btn" id="btnBegin">Begin the escape →</button>
-      <div class="locksLine"><span>Three locks</span><span>Two hidden keys</span><span>One stopped clock</span></div>
+      <div class="locksLine"><span>Three locks</span><span>Two clue chains</span><span>One lying clock</span></div>
     </div>
   </section>
 
@@ -329,15 +368,18 @@
     <div class="card" style="width:min(620px,92%)">
       <button class="closeX" data-close="helpOv" aria-label="Close">✕</button>
       <h2>HOW TO PLAY</h2><div class="sub">Search · deduce · escape</div>
-      <p>Click anything that catches your eye — drawers, cabinets, the painting, the clock,
-         the safe, the door. What you find goes into your inventory at the bottom; click an
-         item to select it, then click where it belongs (or simply click the lock — the right
-         key will be tried for you). Clues are hidden in plain sight: read them closely.</p>
+      <p>Click anything that catches your eye. Items go into your inventory: click one to
+         select it, then click <b>another item to combine them</b>, or click an object in the
+         room to <b>use it there</b>. Two clue chains run in parallel — work either first.
+         Every clue you find is copied into your <b>journal (J)</b>; the safe code must be
+         <i>deduced</i> from several clues, and some tempting answers are decoys.
+         Three wrong codes lock the keypad briefly — never forever.</p>
       <div class="helpGrid">
         <b>Mouse</b><span>Search objects, use inventory, press the keypad</span>
         <b>← → / Tab</b><span>Move between objects, <b>Enter</b> to examine</span>
         <b>0–9</b><span>Type the safe code when the keypad is open</span>
-        <b>H</b><span>Hint (each hint costs a little score)</span>
+        <b>J</b><span>Journal — every clue you have found, verbatim</span>
+        <b>H</b><span>Hint in 3 tiers: nudge, stronger, explicit (each costs score)</span>
         <b>P / Esc</b><span>Pause · close a close-up</span>
         <b>R</b><span>Restart the room</span>
         <b>M</b><span>Sound on / off</span>
@@ -351,13 +393,15 @@
     <div class="card" style="width:min(640px,92%);text-align:center">
       
       <h2>YOU ESCAPED</h2><div class="sub">The silent hour is over</div>
-      <div class="stars" id="winStars">★★★</div>
+      <div id="winRank">S</div><div class="stars" id="winStars">★★★</div>
       <p>The third lock sighs open. Cool dawn air, wet grass, and the whole
          sleeping house behind you — none the wiser.</p>
       <div class="statGrid">
         <div><b id="winTime">00:00</b><span>Time</span></div>
         <div><b id="winHints">0</b><span>Hints</span></div>
         <div><b id="winScore">0</b><span>Score</span></div>
+        <div><b id="winWrong">0</b><span>Wrong tries</span></div>
+        <div><b id="winMode">Normal</b><span>Mode</span></div>
       </div>
       <div class="row"><button class="btn" id="btnAgain">Play again</button></div>
     </div>
@@ -387,6 +431,13 @@ const ICON={
  note:`<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="34" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/>
    <path d="M12 19 L32 36 L52 19" fill="none" stroke="#b08a42" stroke-width="2.5"/>
    <circle cx="32" cy="40" r="7" fill="#8c2731"/><text x="32" y="45" text-anchor="middle" font-size="11" fill="#f3c9a0" font-family="Georgia">S</text></svg>`,
+ matches:`<svg viewBox="0 0 64 64"><rect x="12" y="24" width="40" height="26" rx="3" fill="#7c2d35" stroke="#d8b36a" stroke-width="2.5"/><rect x="12" y="42" width="40" height="6" fill="#3d2c14"/><g stroke="#e9c877" stroke-width="3" stroke-linecap="round"><path d="M24 24 L20 10"/><path d="M34 24 L34 8"/><path d="M44 24 L48 10"/></g><g fill="#ff9a3c"><circle cx="20" cy="9" r="3.4"/><circle cx="34" cy="7" r="3.4"/><circle cx="48" cy="9" r="3.4"/></g></svg>`,
+ candle:`<svg viewBox="0 0 64 64"><rect x="24" y="26" width="16" height="30" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/><path d="M24 32 q8 6 16 0" fill="none" stroke="#d9bd83" stroke-width="3"/><rect x="16" y="54" width="32" height="5" rx="2" fill="#8a6a2e"/><path d="M32 12 v10" stroke="#3d2c14" stroke-width="3"/></svg>`,
+ litCandle:`<svg viewBox="0 0 64 64"><circle cx="32" cy="16" r="13" fill="rgba(255,180,70,.35)"/><path d="M32 4 q7 9 0 16 q-7-7 0-16" fill="#ffb347"/><path d="M32 10 q4 5 0 10 q-4-5 0-10" fill="#fff3cf"/><rect x="24" y="28" width="16" height="28" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/><rect x="16" y="54" width="32" height="5" rx="2" fill="#8a6a2e"/></svg>`,
+ magnifier:`<svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="17" fill="rgba(180,220,255,.25)" stroke="#e9c877" stroke-width="5"/><path d="M40 40 L56 56" stroke="#8a6a2e" stroke-width="8" stroke-linecap="round"/><path d="M18 22 a11 11 0 0 1 7-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+ oil:`<svg viewBox="0 0 64 64"><path d="M27 8 h10 v10 l6 8 v26 a5 5 0 0 1-5 5 h-12 a5 5 0 0 1-5-5 v-26 l6-8Z" fill="rgba(190,150,60,.45)" stroke="#d8b36a" stroke-width="2.5"/><path d="M21 40 h22 v12 a5 5 0 0 1-5 5 h-12 a5 5 0 0 1-5-5Z" fill="#c9973f"/><rect x="25" y="4" width="14" height="7" rx="2" fill="#6b5322"/></svg>`,
+ spoon:`<svg viewBox="0 0 64 64"><ellipse cx="24" cy="20" rx="11" ry="14" fill="#c7d2dd" stroke="#7d8b99" stroke-width="2.5" transform="rotate(-30 24 20)"/><path d="M31 31 L52 54" stroke="#aebbc7" stroke-width="6" stroke-linecap="round"/></svg>`,
+ oiledKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#e9c877" stroke-width="5.5" stroke-linecap="round"><path d="M14 14 h14 v14 h-14Z"/><path d="M26 26 L52 52 M45 45 l9-2 M38 38 l8-2"/></g><circle cx="47" cy="36" r="3.6" fill="#c9973f"/><circle cx="38" cy="45" r="2.8" fill="#c9973f"/></svg>`,
  lock:open=>`<svg viewBox="0 0 64 64"><path d="M20 30 v-8 a12 12 0 0 1 24 0 ${open?'':'v8'}" fill="none"
    stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="6" stroke-linecap="round" ${open?'transform="rotate(-24 44 30)"':''}/>
    <rect x="14" y="30" width="36" height="27" rx="6" fill="${open?'#2e5a3a':'#6b5322'}" stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="2.5"/>
@@ -402,27 +453,66 @@ function renderLocks(){
 }
 
 /* ================= state ================= */
-const CODE='1147';
-function fresh(){return{started:false,paused:false,won:false,frozen:false,elapsed:0,hints:0,
-  inv:[],sel:null,drawerOpen:false,brassTaken:false,cabinetOpen:false,noteTaken:false,noteRead:false,
-  paintSeen:false,clockSeen:false,safeOpen:false,ironTaken:false,locks:[false,false,false],code:'',muted:false};}
+const CODE='0874';
+const DECOYS={'1147':'That is the clock <b>exactly as it shows</b> — but two clues say the clock lies. Check your journal (J).',
+ '0847':'The <b>hour</b> is corrected… but the minutes are still taken at face value. Something mirrors them.',
+ '1174':'The <b>minutes</b> are mirrored… but the hour is still the clock\u2019s lie. How fast does it run?'};
+function fresh(){return{started:false,paused:false,won:false,frozen:false,elapsed:0,hints:0,hintTier:0,hintStage:-1,hintCost:0,
+  mode:'normal',wrong:0,codeWrong:0,lockoutUntil:0,journal:[],seq:[],
+  inv:[],sel:null,drawerOpen:false,brassTaken:false,spoonTaken:false,cabinetOpen:false,noteTaken:false,noteRead:false,noteHeat:false,
+  candleTaken:false,magTaken:false,verseSeen:false,booksSolved:false,oilTaken:false,
+  paintSeen:false,paintMag:false,clockSeen:false,safeOpen:false,ironTaken:false,oiled:false,locks:[false,false,false],code:'',muted:false};}
 let state=fresh();
 const ITEMS={brassKey:{name:'Brass key',icon:ICON.brassKey},
+             matches:{name:'Matches',icon:ICON.matches},
+             candle:{name:'Candle',icon:ICON.candle},
+             litCandle:{name:'Lit candle',icon:ICON.litCandle},
              note:{name:'Sealed note',icon:ICON.note},
-             ironKey:{name:'Iron key',icon:ICON.ironKey}};
+             magnifier:{name:'Magnifier',icon:ICON.magnifier},
+             oil:{name:'Oil vial',icon:ICON.oil},
+             spoon:{name:'Silver spoon',icon:ICON.spoon},
+             ironKey:{name:'Rusty iron key',icon:ICON.ironKey},
+             oiledKey:{name:'Oiled iron key',icon:ICON.oiledKey}};
+const JOURNAL={
+ clock:['The grandfather clock','Stopped at <b>11:47</b> — thirteen minutes to midnight.'],
+ note:['The sealed note (front)','“The safe remembers the hour this house fell silent — but <b>not as the clock shows it</b>. Two corrections, one for the hour, one for the minutes. Four numbers.”'],
+ heat:['The note, warmed by candlelight','Hidden writing: “<b>The minutes are the mirror of the truth</b> — read them backwards.”'],
+ painting:['The painting, “The Silent Hour”','A house at dusk, four stars burning brighter than the rest, a tiny clock frozen just before midnight.'],
+ paintMag:['The painting under the magnifier','A scratched inscription in the corner: “<b>The clock lies three hours fast.</b>”'],
+ verse:['Verse carved on the mantel','“First <b>ember</b>, then <b>moon</b>, then <b>fern</b>, then <b>wine</b> — <b>ash</b> is for mourning; leave it.”'],
+ books:['The bookshelf compartment','Behind the four books: a vial of <b>machine oil</b>. Something rusty will need it.'],
+ safe:['The safe','Opened. Inside: a heavy iron key, orange with rust.']};
+function addJournal(id){if(!state.journal.includes(id))state.journal.push(id);}
+function openJournal(){
+  SFX.paper();
+  const body=state.journal.length?state.journal.map(id=>`<div class="entry"><b>${JOURNAL[id][0]}</b><p>${JOURNAL[id][1]}</p></div>`).join('')
+    :'<p>No clues yet. Examine the room — everything you learn is copied here, verbatim.</p>';
+  openModal(`<h2>JOURNAL</h2><div class="sub">Clues found · ${state.journal.length} of ${Object.keys(JOURNAL).length}</div>
+   <div class="journalList">${body}</div>
+   <div class="row"><button class="btn" onclick="closeModal()">Back to the room</button></div>`);
+}
 const has=id=>state.inv.includes(id);
+function milestones(){return[
+ has('brassKey')||state.cabinetOpen, state.noteRead, state.noteHeat, state.paintMag,
+ state.booksSolved, state.safeOpen, state.oiled, state.locks.every(Boolean)];}
 function objective(){
-  if(state.locks.every(Boolean))return{t:'Step through the door — you are free',n:6};
-  if(has('ironKey'))return{t:'Unlock the door\u2019s three locks with the iron key',n:5};
-  if(state.safeOpen)return{t:'Take the iron key from the safe',n:4};
-  if(state.noteRead)return{t:'Crack the safe — the clue is hidden in plain sight',n:3};
-  if(state.cabinetOpen)return{t:'Take and read what the cabinet was hiding',n:2};
-  if(has('brassKey'))return{t:'Unlock the glass cabinet under the bookshelf',n:1};
-  return{t:'Search the study — the desk looks promising',n:0};
+  const m=milestones(),n=m.filter(Boolean).length;
+  let t;
+  if(state.locks.every(Boolean))t='Step through the door — you are free';
+  else if(state.oiled)t='Unlock the door\u2019s three locks with the oiled key';
+  else if(has('ironKey'))t=has('oil')?'The iron key is rusted solid — combine it with the oil vial':'The iron key is rusted solid — find something to free it (the books?)';
+  else if(state.safeOpen)t='Take the iron key from the safe';
+  else if(state.noteHeat&&state.paintMag)t='Deduce the safe code from your journal: corrected hour + mirrored minutes';
+  else if(!has('brassKey')&&!state.cabinetOpen)t='Search the study — two chains: the desk, and the bookshelf/fireplace';
+  else if(!state.noteRead)t='Open the glass cabinet with the brass key and read the note';
+  else if(!state.noteHeat&&!state.paintMag)t='Two corrections to find: warm the note; magnify the painting (either order)';
+  else if(!state.noteHeat)t='One correction left: the note hides more — try candlelight and heat';
+  else t='One correction left: the painting hides more — examine it closely';
+  return{t,n};
 }
 function renderObjective(){
   const o=objective();$('#objText').textContent=o.t;
-  $('#steps').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<o.n?'done':''}"></i>`).join('');
+  $('#steps').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<i class="${i<o.n?'done':''}"></i>`).join('');
   $('#pauseObj').textContent=o.t;
 }
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -460,7 +550,10 @@ const SFX={
   error:()=>{tone(220,.22,'sawtooth',.07,185);tone(185,.26,'sawtooth',.07,150,.12);},
   safeOpen:()=>{[392,523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.09,null,i*.1));noiseBurst(.3,.08,500,.1);},
   creak:()=>tone(140,.9,'sawtooth',.05,320),
-  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.55,'triangle',.1,null,i*.13));}
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.55,'triangle',.1,null,i*.13));},
+  match:()=>{noiseBurst(.18,.16,3200);tone(880,.3,'sine',.04,1320,.08);},
+  book:n=>tone([392,494,587,740][n]||330,.35,'triangle',.09),
+  buzz:()=>tone(140,.5,'sawtooth',.08,110)
 };
 function startAmbient(){
   if(!audio()||ambientGain)return;
@@ -477,7 +570,7 @@ function startAmbient(){
 /* ================= inventory ================= */
 function renderInv(popId=null){
   const box=$('#slots');box.innerHTML='';
-  for(let i=0;i<5;i++){
+  for(let i=0;i<8;i++){
     const id=state.inv[i],d=document.createElement('div');
     if(id){d.className='slot item'+(state.sel===id?' sel':'')+(id===popId?' pop':'');
       d.innerHTML=ITEMS[id].icon+`<span>${ITEMS[id].name}</span>`;
@@ -489,21 +582,39 @@ function renderInv(popId=null){
   }
 }
 function give(id){if(!has(id))state.inv.push(id);renderInv(id);renderObjective();}
+function removeItem(id){state.inv=state.inv.filter(x=>x!==id);if(state.sel===id)state.sel=null;}
+const RECIPES={'candle+matches':()=>{removeItem('candle');removeItem('matches');give('litCandle');SFX.match();
+    toast('🔥 Match flares, wick catches — a <b>lit candle</b>. Warm light reveals what cold light cannot.',3800);},
+  'ironKey+oil':()=>{removeItem('ironKey');removeItem('oil');state.oiled=true;give('oiledKey');SFX.unlock();
+    toast('✨ Oil creeps into the rust; the key turns sweetly in your fingers. <b>Oiled iron key</b> — now the door.',4000);}};
+function tryCombine(a,b){
+  const key=[a,b].sort().join('+');
+  if(RECIPES[key]){state.sel=null;RECIPES[key]();renderInv();renderObjective();return true;}
+  state.wrong++;SFX.rattle();state.sel=null;renderInv();
+  const why=(a==='spoon'||b==='spoon')?'The spoon is just a spoon — a decoy for the desperate. It bends nothing here.'
+    :(a==='brassKey'||b==='brassKey')?'The brass key opens one small lock, nothing you can hold.'
+    :(a==='note'||b==='note')?'Paper and that? No — the note needs warmth, not company. (A lit candle, held close…)'
+    :'Those two do not belong together. Think about what each is <i>for</i>.';
+  toast('✕ '+why,3600);return false;
+}
 function clickItem(id){
   audio();SFX.click();
-  if(id==='note'){openNote();return;}
+  if(state.sel&&state.sel!==id){
+    if([state.sel,id].sort().join('+')==='litCandle+note'){state.sel=null;renderInv();openNote();return;}
+    tryCombine(state.sel,id);return;}
+  if(id==='note'&&!state.sel){openNote();return;}
   state.sel=state.sel===id?null:id;renderInv();
-  toast(state.sel?`<b>${ITEMS[id].name}</b> selected — now click the lock it belongs to.`
-                 :`${ITEMS[id].name} put away.`,2200);
+  toast(state.sel?`<b>${ITEMS[id].name}</b> selected — click another item to <b>combine</b>, or an object in the room to <b>use it there</b>.`
+                 :`${ITEMS[id].name} put away.`,2600);
 }
 
 /* ================= hotspots ================= */
 const HOTSPOTS=[
  {id:'window', x:0,y:5, w:16,h:58,label:'Moonlit window'},
  {id:'cabinet',x:21.5,y:29,w:8.5,h:50,label:'Glass cabinet'},
- {id:'books',  x:30.5,y:6,w:11,h:52,label:'Bookshelves'},
+ {id:'books',  x:30.5,y:6,w:11,h:52,label:'Bookshelves — magnifier & four books'},
  {id:'painting',x:42.5,y:7.5,w:18.5,h:37,label:'Painting — “The Silent Hour”'},
- {id:'fireplace',x:40,y:47,w:21.5,h:38,label:'Fireplace'},
+ {id:'fireplace',x:40,y:47,w:21.5,h:38,label:'Fireplace & mantel verse'},
  {id:'clock',  x:63,y:14,w:10.5,h:68,label:'Grandfather clock'},
  {id:'safe',   x:75,y:71,w:9.5,h:19,label:'Steel safe'},
  {id:'door',   x:86.5,y:7,w:13.5,h:84,label:'Door — three locks'},
@@ -518,7 +629,7 @@ function buildHotspots(){
     b.className='hotspot';b.dataset.id=h.id;b.setAttribute('aria-label',h.label);
     b.style.cssText=`left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%`;
     b.innerHTML=`<span class="tag">${h.label}</span>`+
-      (['desk','cabinet','painting','clock','safe','door'].includes(h.id)?'<span class="spark"></span>':'');
+      (['desk','cabinet','painting','clock','safe','door','books','fireplace'].includes(h.id)?'<span class="spark"></span>':'');
     b.onclick=()=>{audio();interact(h.id);};
     b.onmouseenter=()=>setKFocus(i);
     wrap.appendChild(b);
@@ -548,22 +659,25 @@ function flavorArt(glyph,bg){return `<svg viewBox="0 0 420 300"><defs>
   <text x="210" y="196" text-anchor="middle" font-size="128">${glyph}</text></svg>`;}
 
 function openDrawer(){
-  if(state.brassTaken){openModal(`<h2>THE DESK DRAWER</h2><div class="sub">Searched</div>
+  if(state.brassTaken&&state.spoonTaken){openModal(`<h2>THE DESK DRAWER</h2><div class="sub">Searched</div>
     <div class="split"><div class="art">${ART.drawer}</div>
-    <div><p>Letter paper, sealing wax, a smell of cedar — and nothing else you need.
-    The brass key is already in your pocket.</p>
+    <div><p>Letter paper, sealing wax, a smell of cedar — nothing else you need.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`);
     return;}
   state.drawerOpen=true;SFX.paper();
   openModal(`<h2>THE DESK DRAWER</h2><div class="sub">It slides open with a sigh</div>
    <div class="split"><div class="art">${ART.drawer}</div>
-   <div><p>Under a stack of letter paper, something catches the lamplight —
-   a <b style="color:#f3d894">small brass key</b>, warm as if recently held.
-   Whoever locked this room left it here on purpose. Or in a hurry.</p>
+   <div><p>Under letter paper: a <b style="color:#f3d894">small brass key</b>, a box of
+   <b style="color:#f3d894">matches</b> — and a polished <b>silver spoon</b>, gleaming
+   like it wants to be a lockpick. (It is not a lockpick.)</p>
    <div class="row" style="justify-content:flex-start">
-     <button class="btn" id="takeBrass">Take the brass key</button></div></div></div>`);
-  $('#takeBrass').onclick=()=>{state.brassTaken=true;give('brassKey');SFX.jingle();closeModal();
-    toast('🗝 <b>Brass key</b> added to your inventory. What does it open?');};
+     ${state.brassTaken?'':'<button class="btn" id="takeBrass">Take key &amp; matches</button>'}
+     ${state.spoonTaken?'':'<button class="btn ghost" id="takeSpoon">Take the spoon anyway</button>'}
+   </div></div></div>`);
+  const tb=$('#takeBrass');if(tb)tb.onclick=()=>{state.brassTaken=true;give('brassKey');give('matches');SFX.jingle();closeModal();
+    toast('🗝 <b>Brass key</b> and <b>matches</b> added. What does the key open — and what wants lighting?');};
+  const ts=$('#takeSpoon');if(ts)ts.onclick=()=>{state.spoonTaken=true;give('spoon');SFX.click();openDrawer();
+    toast('🥄 Spoon acquired. The cat, somewhere, is unimpressed.');};
 }
 function openCabinet(){
   if(!state.cabinetOpen){
@@ -575,7 +689,7 @@ function openCabinet(){
     SFX.rattle();
     openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Locked</div>
      <div class="split"><div class="art">${ART.cabinet(false)}</div>
-     <div><p>Behind the glass: a decanter, two goblets — and a <b style="color:#f3d894">sealed envelope</b>,
+     <div><p>Behind the glass: a decanter, an unlit <b>candle</b> — and a <b style="color:#f3d894">sealed envelope</b>,
      propped up where you cannot miss it. The little brass lock will not budge.
      You need its key.</p>
      <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Keep searching</button></div></div></div>`);
@@ -584,7 +698,7 @@ function openCabinet(){
   if(state.noteTaken){
     openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Open</div>
      <div class="split"><div class="art">${ART.cabinet(true)}</div>
-     <div><p>Decanter, goblets, dust. The envelope is in your pocket —
+     <div><p>Decanter, goblets, dust. The envelope and candle are in your pocket —
      click it in your inventory whenever you want to re-read it.</p>
      <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`);
     return;
@@ -593,46 +707,61 @@ function openCabinet(){
   openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Something was left for you</div>
    <div class="split"><div class="art">${ART.cabinet(true)}</div>
    <div><p>The envelope is addressed in a careful hand: <i>“For whoever wakes
-   in my study.”</i> The wax seal is still warm from the firelight.</p>
+   in my study.”</i> Beside it stands a fat <b style="color:#f3d894">candle</b>, wick unburnt —
+   left here, one suspects, for a reason.</p>
    <div class="row" style="justify-content:flex-start">
-     <button class="btn" id="takeNote">Take &amp; open the note</button></div></div></div>`);
-  $('#takeNote').onclick=()=>{state.noteTaken=true;give('note');SFX.paper();openNote();};
+     <button class="btn" id="takeNote">Take note &amp; candle</button></div></div></div>`);
+  $('#takeNote').onclick=()=>{state.noteTaken=true;state.candleTaken=true;give('note');give('candle');SFX.paper();openNote();};
 }
 function openNote(){
-  state.noteRead=true;renderObjective();SFX.paper();
+  state.noteRead=true;addJournal('note');renderObjective();SFX.paper();
+  const heatBtn=has('litCandle')&&!state.noteHeat
+    ?'<button class="btn" id="heatNote">Hold it to the candlelight</button>':'';
   openModal(`<h2>THE SEALED NOTE</h2><div class="sub">In a careful hand</div>
    <div style="max-width:560px;margin:0 auto"><div class="parchment">
      <h3>· FOR WHOEVER WAKES ·</h3>
      <p>“Forgive the locks. The house must believe you are still inside.</p>
      <p>The safe keeps the way out. It remembers <b>the hour this house
-     fell silent</b> — an hour that has been staring at you, in plain sight,
-     since you opened your eyes.</p>
-     <p>Four numbers. Nothing more.”</p>
+     fell silent</b> — but <b>not as the clock shows it</b>. Two corrections:
+     one for the hour, one for the minutes. Both are hidden in plain sight,
+     and neither is on this page… in cold light.</p>
+     <p>Four numbers. Deduce them; do not guess.”</p>
+     ${state.noteHeat?`<p class="heatReveal" style="color:#7c3a10;margin-top:.7em">— warmed, a second hand appears —
+       <b>“The minutes are the mirror of the truth: read them backwards.”</b></p>`:''}
      <div class="wax">S</div><div class="sig">— S.</div>
    </div></div>
-   <div class="row"><button class="btn" onclick="closeModal()">Fold it away</button></div>`);
+   <div class="row">${heatBtn}<button class="btn ${heatBtn?'ghost':''}" onclick="closeModal()">Fold it away</button></div>`);
+  const hb=$('#heatNote');if(hb)hb.onclick=()=>{state.noteHeat=true;addJournal('heat');SFX.match();renderObjective();openNote();
+    toast('🕯 Heat coaxes out hidden ink: <b>the minutes are mirrored</b> — read them backwards. (Journal updated.)',4600);};
 }
-function openPainting(){
-  state.paintSeen=true;
-  openModal(`<h2>“THE SILENT HOUR”</h2><div class="sub">Oil on canvas · unsigned</div>
-   <div class="split"><div class="art">${ART.painting}</div>
-   <div><p>A house at dusk, four windows lit, and <b style="color:#f3d894">four stars</b>
-   burning brighter than the rest. In the clock tower, tiny painted hands are
-   frozen just before midnight — the same silent hour, kept in miniature.</p>
-   <p style="margin-top:.7em">Whoever painted this wanted the hour remembered.
-   The real clock in this room may remember it exactly.</p>
-   <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Step back</button></div></div></div>`);
+function openPainting(magnified=false){
+  state.paintSeen=true;addJournal('painting');
+  if(magnified&&has('magnifier')){state.paintMag=true;addJournal('paintMag');renderObjective();}
+  const mag=state.paintMag;
+  openModal(`<h2>“THE SILENT HOUR”</h2><div class="sub">${mag?'Under the magnifier':'Oil on canvas · unsigned'}</div>
+   <div class="split"><div class="${mag?'zoomArt':'art'}">${ART.painting}</div>
+   <div><p>A house at dusk, four windows lit, <b style="color:#f3d894">four stars</b>
+   burning brighter than the rest, and a tiny painted clock frozen just before midnight.</p>
+   ${mag?`<p class="heatReveal" style="margin-top:.7em">In the corner, scratched through the varnish, letters
+     too small for the naked eye: <b style="color:#f3d894">“THE CLOCK LIES THREE HOURS FAST.”</b>
+     So the silent hour is not eleven at all…</p>`
+     :`<p style="margin-top:.7em">There is something in the lower corner — a scratch, a signature,
+       too small to read unaided. ${has('magnifier')?'Your magnifier would settle it.':'You would need a lens.'}</p>`}
+   <div class="row" style="justify-content:flex-start">
+     ${has('magnifier')&&!mag?'<button class="btn" id="magPainting">Examine with magnifier</button>':''}
+     <button class="btn ghost" onclick="closeModal()">Step back</button></div></div></div>`);
+  const mb=$('#magPainting');if(mb)mb.onclick=()=>{SFX.click();openPainting(true);};
 }
 function openClock(){
-  state.clockSeen=true;
+  state.clockSeen=true;addJournal('clock');
   openModal(`<h2>THE GRANDFATHER CLOCK</h2><div class="sub">It is not ticking</div>
    <div class="split"><div class="art">${ART.clock}</div>
    <div><p>The pendulum hangs motionless. The hands stopped at
    <b style="color:#f3d894;font-size:1.25em">11:47</b> — thirteen minutes to midnight,
    the hour this house fell silent.</p>
    <p style="margin-top:.7em">${state.noteRead
-     ? 'Four numbers, the note said. <b style="color:#f3d894">1 · 1 · 4 · 7</b> — the safe is waiting.'
-     : 'Why would a clock stop at such an exact minute? Someone wanted this hour kept.'}</p>
+     ? 'Tempting to type <b>1147</b> straight into the safe — but the note warned: <i>not as the clock shows it</i>. Two corrections first.'
+     : 'Why would a clock stop at such an exact minute? Someone wanted this hour kept — or miskept.'}</p>
    <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Step back</button></div></div></div>`);
 }
 
@@ -641,12 +770,11 @@ function openSafe(){
     openModal(`<h2>THE SAFE STANDS OPEN</h2><div class="sub">Inside: one heavy iron key</div>
      <div class="split"><div class="art">${'<img src="art/safe.jpg" alt="Steel safe">'}</div>
      <div><p>On a bed of green baize lies a <b style="color:#f3d894">heavy iron key</b> —
-     far too grand for a cabinet. This is a door key. Perhaps, with patience,
-     a key for three locks at once.</p>
+     a door key, certainly, but furred orange with <b>rust</b>. It will not turn in anything like this.</p>
      <div class="row" style="justify-content:flex-start">
        <button class="btn" id="takeIron">Take the iron key</button></div></div></div>`);
     $('#takeIron').onclick=()=>{state.ironTaken=true;give('ironKey');SFX.jingle();closeModal();
-      toast('🗝 <b>Iron key</b> in hand. Now — the door and its three locks.');};
+      toast('🗝 <b>Rusty iron key</b> in hand. It needs freeing before any lock will take it — oil, perhaps.');};
     return;
   }
   if(state.safeOpen){toast('The safe is empty now, except for green baize and satisfaction.');return;}
@@ -662,12 +790,14 @@ function openSafe(){
          <button class="key wide" data-k="E" style="color:#9fe8b0">OPEN ⏎</button>
        </div>
        <p style="text-align:center;margin-top:12px;color:#c4b088;font-size:clamp(11px,1.05vw,14px)">
-       ${state.noteRead?'“The hour this house fell silent…” — in plain sight all along.'
-                       :'A four-number code. Somewhere in this room, the numbers are hiding in plain sight.'}</p>
+       ${state.noteHeat&&state.paintMag?'Corrected hour, mirrored minutes — your journal (J) has both. Deduce, do not guess.'
+         :state.noteRead?'“Not as the clock shows it.” Two corrections — have you found both?'
+                       :'A four-number code, deduced from clues — guessing locks the keypad briefly.'}</p>
+       <div id="lockoutMsg"></div>
      </div>
    </div>`);
   $$('#keypad .key').forEach(b=>b.onclick=()=>pressKey(b.dataset.k));
-  renderCode();
+  renderCode();renderLockout();
 }
 function renderCode(){
   const d=$('#safeDisplay');if(!d)return;
@@ -677,8 +807,16 @@ function renderCode(){
   const w=$('#safeWheelArt');if(w)w.style.transform=
     `translate(-50%,-50%) rotate(${state.code.length*47}deg)`;
 }
+function lockoutLeft(){return Math.max(0,Math.ceil((state.lockoutUntil-Date.now())/1000));}
+function renderLockout(){
+  const m=$('#lockoutMsg');if(!m)return;const left=lockoutLeft();
+  m.textContent=left?`Keypad locked — ${left}s. Use the time: check your journal (J).`:'';
+  $$('#keypad .key').forEach(b=>b.disabled=left>0);
+  if(left)setTimeout(renderLockout,500);
+}
 function pressKey(k){
   audio();
+  if(lockoutLeft()>0){SFX.buzz();renderLockout();return;}
   if(k==='C'){state.code='';SFX.click();renderCode();return;}
   if(k==='E'){submitCode();return;}
   if(state.code.length>=4)return;
@@ -686,21 +824,25 @@ function pressKey(k){
   if(state.code.length===4)setTimeout(submitCode,320);
 }
 function submitCode(){
+  if(lockoutLeft()>0){renderLockout();return;}
   if(state.code.length<4){toast('The safe wants <b>four</b> numbers.');return;}
   if(state.code===CODE){
-    state.safeOpen=true;state.code='';renderLocks();renderObjective();SFX.safeOpen();
-    const w=$('#safeWheelArt');if(w)w.style.transform='translate(-50%,-50%) rotate(360deg)';
-    toast('🔓 <b>Clunk.</b> The safe door swings open on silent hinges…',3000);
+    state.safeOpen=true;state.code='';addJournal('safe');renderLocks();renderObjective();SFX.safeOpen();
+    const art=document.querySelector('.safeDoor');if(art)art.classList.add('safeOpenAnim');
+    toast('🔓 <b>Clunk.</b> Corrected hour, mirrored minutes — the safe swings open…',3000);
     setTimeout(openSafe,900);
   }else{
-    SFX.error();
-    const d=$('#safeDisplay'),art=$('#safeDoorArt');
+    SFX.error();state.wrong++;state.codeWrong++;
+    const entered=state.code;
+    const d=$('#safeDisplay');
     if(d){d.classList.add('err');d.textContent='✕✕✕✕';}
+    const art=document.querySelector('.safeDoor');
     if(art){art.classList.remove('shake');void art.offsetWidth;art.classList.add('shake');}
     state.code='';
-    setTimeout(renderCode,750);
-    toast(state.clockSeen?'Not that hour. Think — when exactly did the house fall silent?'
-                         :'Wrong. The clue is somewhere in this room, in plain sight.',3000);
+    if(state.codeWrong>=3){state.codeWrong=0;state.lockoutUntil=Date.now()+10000;SFX.buzz();
+      toast('🔒 Three wrong codes — the keypad locks for <b>10 seconds</b>. It will forgive you; deduce meanwhile (J).',4200);}
+    else toast(DECOYS[entered]||'Wrong. The answer is deduced from clues, not guessed — journal (J).',4200);
+    setTimeout(()=>{renderCode();renderLockout();},750);
   }
 }
 const LOCK_NAMES=[
@@ -718,25 +860,29 @@ function openDoor(){
          <div class="ic">${ICON.lock(state.locks[i])}</div>
          <div><b>${name}</b><small>${desc}</small></div>
          ${state.locks[i]?'<span class="st">OPEN ✓</span>'
-           :`<button class="btn ${has('ironKey')?'':'ghost'}" data-lock="${i}" style="padding:.5em 1.2em">
-              ${has('ironKey')?'Unlock':'Locked'}</button>`}
+           :`<button class="btn ${has('oiledKey')?'':'ghost'}" data-lock="${i}" style="padding:.5em 1.2em">
+              ${has('oiledKey')?'Unlock':has('ironKey')?'Try the rusty key':'Locked'}</button>`}
        </div>`).join('')}
        ${all?`<div class="row"><button class="btn" id="btnEscape" style="font-size:1.15em">
                Open the door &amp; escape</button></div>`
-            :`<p style="color:#c4b088">${has('ironKey')
-               ?'The iron key fits all three — one patient turn at a time.'
+            :`<p style="color:#c4b088">${has('oiledKey')
+               ?'The oiled key fits all three — one patient turn at a time.'
+               :has('ironKey')?'The key fits, but rust has welded it still. Free it first — combine it with oil.'
                :'Three locks, and not one of them will move without the right key. The way out is kept somewhere in this room.'}</p>`}
      </div>
    </div>`);
   $$('#modalCard [data-lock]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.lock;
-    if(!has('ironKey')){SFX.rattle();
-      toast('🔒 It rattles, but holds. You need the <b>iron key</b>.');return;}
+    if(has('ironKey')&&!has('oiledKey')){SFX.rattle();state.wrong++;
+      toast('🔒 The rusty key enters, grinds — and will not turn. <b>Oil it first</b> (select key, click oil vial).',4200);return;}
+    if(!has('oiledKey')){SFX.rattle();
+      toast(state.sel==='spoon'?'🥄 The spoon bends alarmingly. It is a spoon.':'🔒 It rattles, but holds. You need the <b>iron key</b>, freed of rust.');return;}
     state.locks[i]=true;state.sel=null;renderInv();renderLocks();renderObjective();SFX.unlock();
     const left=state.locks.filter(x=>!x).length;
     toast(left?`🔓 <b>${LOCK_NAMES[i][0]}</b> opens. ${left} lock${left>1?'s':''} to go.`
               :'🔓 The last lock sighs open. Dawn is on the other side of that door.',3200);
     openDoor();
+    const rows=$$('#modalCard .lockRow');if(rows[i])rows[i].classList.add('justOpened');
   });
   const esc=$('#btnEscape');
   if(esc)esc.onclick=winGame;
@@ -747,8 +893,13 @@ function winGame(){
   setTimeout(()=>{
     SFX.win();
     const secs=Math.floor(state.elapsed);
-    const score=Math.max(100,1500-secs*2-state.hints*120);
-    const stars=score>=1050?3:score>=650?2:1;
+    const timePen=secs*(state.mode==='hard'?3:2);
+    const score=Math.max(100,2000-timePen-state.hintCost-state.wrong*50+(state.mode==='hard'?300:0));
+    const rank=score>=1600?'S':score>=1250?'A':score>=850?'B':'C';
+    const stars=rank==='S'||rank==='A'?3:rank==='B'?2:1;
+    $('#winRank').textContent=rank;
+    $('#winWrong').textContent=state.wrong;
+    $('#winMode').textContent=state.mode==='hard'?'Hard':'Normal';
     $('#winStars').innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?'lit':''}">★</span>`).join('');
     $('#winTime').textContent=fmt(secs);
     $('#winHints').textContent=state.hints;
@@ -756,17 +907,64 @@ function winGame(){
     $('#winOv').classList.add('open');
   },850);
 }
+const BOOKS=[['ember','EMBER','#8c3a22'],['moon','MOON','#3d5878'],['fern','FERN','#2e6b4a'],
+             ['wine','WINE','#6e2438'],['ash','ASH','#5a5a5e']];
+const SEQ=['ember','moon','fern','wine'];
+function openBooks(){
+  SFX.paper();
+  const magBtn=!state.magTaken?'<button class="btn" id="takeMag">Take the magnifier</button>':'';
+  openModal(`<h2>THE BOOKSHELF</h2><div class="sub">Histories, atlases — and five odd books</div>
+   <p>${state.magTaken?'':'A <b style="color:#f3d894">magnifying glass</b> rests on the shelf, plain as day. '}
+   Five books stand proud of the rest, their spines titled
+   <b>EMBER · MOON · FERN · WINE · ASH</b> — and they move, like levers.
+   ${state.verseSeen?'The mantel verse named an order…':'Somewhere, an order for them is written.'}</p>
+   <div class="bookRow">${BOOKS.map(([id,name,col])=>
+     `<button class="book ${state.seq.includes(id)?'done':''}" data-book="${id}" style="background:linear-gradient(180deg,${col},#14100a)">${name}</button>`).join('')}</div>
+   <div class="seqDots">${SEQ.map((_,i)=>`<i class="${i<state.seq.length?'on':''}"></i>`).join('')}</div>
+   <p style="text-align:center;color:#c4b088">${state.booksSolved
+     ?'The compartment behind them stands open and empty — the oil is yours.'
+     :'Press the books in the order the house intends. A wrong press resets them.'}</p>
+   <div class="row">${magBtn}
+     ${state.booksSolved&&!state.oilTaken?'<button class="btn" id="takeOil">Take the oil vial</button>':''}
+     <button class="btn ghost" onclick="closeModal()">Step back</button></div>`);
+  const tm=$('#takeMag');if(tm)tm.onclick=()=>{state.magTaken=true;give('magnifier');SFX.jingle();openBooks();
+    toast('🔍 <b>Magnifier</b> taken. Small writing somewhere is about to confess.');};
+  const to=$('#takeOil');if(to)to.onclick=()=>{state.oilTaken=true;give('oil');SFX.jingle();closeModal();
+    toast('🫙 <b>Oil vial</b> taken. Rust, somewhere, should be nervous.');};
+  $$('#modalCard [data-book]').forEach(b=>b.onclick=()=>pressBook(b.dataset.book));
+}
+function pressBook(id){
+  if(state.booksSolved){toast('The four books rest, their secret spent.');return;}
+  if(id==='ash'){state.wrong++;state.seq=[];SFX.error();
+    toast('✕ <b>Ash is for mourning; leave it.</b> The verse was explicit — the books reset.',4000);openBooks();return;}
+  if(SEQ[state.seq.length]===id){state.seq.push(id);SFX.book(state.seq.length-1);
+    if(state.seq.length===SEQ.length){state.booksSolved=true;addJournal('books');SFX.safeOpen();renderObjective();
+      toast('📚 Ember, moon, fern, wine — a compartment clicks open behind the books: a vial of <b>machine oil</b>!',4600);}
+    openBooks();return;}
+  state.wrong++;state.seq=[];SFX.error();
+  toast(state.verseSeen?'✕ Wrong order — the books spring back. Recite the mantel verse (journal, J).'
+                       :'✕ Wrong order — the books spring back. The order is written somewhere in this room…',4200);
+  openBooks();
+}
+function openFireplace(){
+  state.verseSeen=true;addJournal('verse');SFX.click();
+  openModal(`<h2>THE FIREPLACE</h2><div class="sub">A low, well-kept fire</div>
+   <div class="split"><div class="art">${flavorArt('🔥',['#7a3a16','#1c0e06'])}</div>
+   <div><p>Someone tended this room recently. Carved into the mantel, worn smooth
+   by thumbs:</p>
+   <p style="margin:.7em 0;font-style:italic;color:#f3d894">“First <b>ember</b>, then <b>moon</b>,
+   then <b>fern</b>, then <b>wine</b> — <b>ash</b> is for mourning; leave it.”</p>
+   <p>Four of the five odd books on the shelf, in order — and one to shun.
+   (Copied to your journal.)</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Warm your hands, move on</button></div></div></div>`);
+}
 const FLAVOR={
  window:['THE MOONLIT WINDOW','🌙',['#274156','#0a1830'],
-   'Barred with iron, frosted at the corners. The moon is high and the garden below is silver and empty. No way out here — but a fine view while you think.'],
- books:['THE BOOKSHELF','📚',['#4a3220','#170e05'],
-   'Histories, atlases, a shelf of poetry with the spines cracked from love. One title catches your eye: <i>“On Keeping Time”</i>. The house, it seems, is obsessed with hours.'],
- fireplace:['THE FIREPLACE','🔥',['#7a3a16','#1c0e06'],
-   'A low, well-kept fire. Someone tended this room recently — and expected you to be comfortable while you solved it. The poker is chained; the mantel clock is only a vase.'],
+   'Barred with iron, frosted at the corners — and the bars are set in stone, not wood. Not an exit, however long you stare. The door, and only the door.'],
  armchair:['THE ARMCHAIR','🛋',['#2e6b57','#10241c'],
    'Still warm, or is that your imagination? A cushion, a cooling cup of tea, a book left open face-down. Whoever sat here left in no hurry at all.'],
  rug:['THE RUG & THE CAT','🐈‍⬛',['#7c2d35','#2c0f14'],
-   'A Persian rug, a sleeping cat, one ear twitching at the fire. Under the rug: floorboards. The cat opens one eye, judges you, and goes back to sleep.'],
+   'A Persian rug, a sleeping cat, one ear twitching at the fire. Under the rug: floorboards, nailed and ordinary — no trapdoor, whatever the novels promise. The cat judges you and sleeps on.'],
  plant:['THE FERN','🌿',['#2e6b4a','#0e2418'],
    'Thriving, smug, and entirely innocent. You check the pot anyway. Soil. A fern is a fern.']
 };
@@ -780,28 +978,75 @@ function openFlavor(id){
 function interact(id){
   if(!state.started||state.paused||state.won)return;
   SFX.click();
+  const sel=state.sel;
+  if(sel){
+    if(sel==='magnifier'&&id==='painting'){state.sel=null;renderInv();openPainting(true);return;}
+    if(sel==='magnifier'&&id==='clock'){state.sel=null;renderInv();toast('🔍 Magnified, the clock still says <b>11:47</b>. The lie is not in the reading — it is in the clock.');return;}
+    if(sel==='litCandle'&&id==='painting'){state.sel=null;renderInv();toast('🕯 Candlelight on varnish shows only glare. The corner scratch wants a <b>lens</b>, not a flame.');return;}
+    if(sel==='brassKey'&&id==='door'){state.wrong++;state.sel=null;renderInv();SFX.rattle();
+      toast('✕ The brass key is far too small for these locks — it belongs to the <b>cabinet</b>.');return;}
+    if(sel==='spoon'&&(id==='door'||id==='safe'||id==='cabinet')){state.wrong++;state.sel=null;renderInv();SFX.rattle();
+      toast('🥄 The spoon bends. It was never a lockpick; it is tableware with ambitions.');return;}
+    if(sel==='oil'&&id==='door'){state.sel=null;renderInv();toast('🫙 Oil on the locks alone does nothing — oil the <b>key</b> (select one, click the other).');return;}
+    if(sel==='matches'&&id==='fireplace'){state.sel=null;renderInv();toast('🔥 The fire is already lit and well kept. Your matches are for something unlit — a candle, perhaps.');return;}
+    if(sel==='candle'&&id==='fireplace'){state.sel=null;renderInv();toast('🕯 You could light it here — but matches are cleaner, and you may need the flame elsewhere. (Select candle, click matches.)');return;}
+  }
   if(id==='desk')openDrawer();
   else if(id==='cabinet')openCabinet();
-  else if(id==='painting')openPainting();
+  else if(id==='painting')openPainting(false);
   else if(id==='clock')openClock();
   else if(id==='safe')openSafe();
   else if(id==='door')openDoor();
+  else if(id==='books')openBooks();
+  else if(id==='fireplace')openFireplace();
   else openFlavor(id);
+}
+const HINTS=[
+ ['Two chains run in parallel — start anywhere. The desk drawer glints.',
+  'Desk drawer: brass key + matches. Bookshelf: a magnifier, in plain sight.',
+  'Take brass key & matches from the desk; take the magnifier from the bookshelf; read the mantel verse at the fireplace.'],
+ ['The brass key fits one small lock in this room.',
+  'Unlock the glass cabinet under the bookshelf.',
+  'Click the cabinet — note and candle are inside. Read the note.'],
+ ['The note says two corrections, neither in cold light. And the painting hides small writing.',
+  'Warmth reveals one; a lens reveals the other. Candle + matches combine.',
+  'Combine candle+matches → lit candle → open note → “Hold it to the candlelight”. Use magnifier on the painting.'],
+ ['One correction found. The other is still hiding.',
+  'Missing the minutes? Warm the note. Missing the hour? Magnify the painting.',
+  'Note+candlelight: minutes mirrored (47→74). Painting+magnifier: clock 3 hours fast (11→08).'],
+ ['Both corrections are in your journal (J). Combine them.',
+  'Corrected hour first, mirrored minutes second.',
+  '11−3=08 and 47 backwards is 74 → code 0874.'],
+ ['The safe is open; what is inside is not ready to use.',
+  'Take the rusty iron key. Rust needs oil — the books hide some.',
+  'Mantel verse order on the books: EMBER, MOON, FERN, WINE (never ASH) → oil vial.'],
+ ['A rusty key turns nothing. Transform it.',
+  'Combine the iron key with the oil vial (select one, click the other).',
+  'Select rusty key, click oil → oiled key. Then the door.'],
+ ['Three locks, one oiled key.',
+  'Click the door and unlock each lock in turn.',
+  'Unlock padlock, deadbolt and handle lock, then step through.']];
+function hintStage(){
+  if(state.locks.every(Boolean)||state.oiled)return 7;
+  if(has('ironKey'))return 6;
+  if(state.safeOpen)return 5;
+  if(state.noteHeat&&state.paintMag)return 4;
+  if(state.noteHeat||state.paintMag)return 3;
+  if(state.noteRead)return 2;
+  if(has('brassKey')||state.cabinetOpen)return 1;
+  return 0;
 }
 function hint(){
   if(!state.started||state.won)return;
-  state.hints++;SFX.click();
-  const o=objective().n;
-  const hints=[
-   '💡 Start with the <b>desk drawer</b> — lamplight is catching on something inside.',
-   '💡 The <b>brass key</b> fits the little lock on the <b>glass cabinet</b> under the bookshelf.',
-   '💡 Take the <b>sealed note</b> from the cabinet and read it — it names the clue.',
-   state.clockSeen?'💡 The clock stopped at <b>11:47</b>. Four numbers for the safe keypad.'
-                   :'💡 “The hour the house fell silent” — look at the <b>grandfather clock</b>. It is not ticking.',
-   '💡 Open the safe again and take the <b>iron key</b>.',
-   '💡 Click the <b>door</b> and turn the iron key in each of the <b>three locks</b>.',
-   '💡 All three locks are open — click the door and step through.'];
-  toast(hints[o],4600);
+  const stage=hintStage();
+  if(stage!==state.hintStage){state.hintStage=stage;state.hintTier=0;}
+  if(state.mode==='hard'&&state.hints>=3){
+    toast('Hard mode: your <b>3 hints are spent</b>. The journal (J) holds every clue — trust it.',4200);SFX.buzz();return;}
+  if(state.hintTier>=3){toast('That is the whole hint for this step — the journal (J) has the rest.',3600);return;}
+  const tier=state.hintTier++;
+  const cost=[30,60,120][tier]*(state.mode==='hard'?2:1);
+  state.hints++;state.hintCost+=cost;SFX.click();
+  toast(`💡 Hint ${tier+1}/3 (−${cost} pts): ${HINTS[stage][tier]}`,5600);
 }
 
 /* ================= flow ================= */
@@ -809,14 +1054,19 @@ function renderAll(){renderInv();renderObjective();renderTimer();renderLocks();
   $('#hud').style.visibility=state.started?'visible':'hidden';
   $('#btnSound').textContent=state.muted?'✕':'♪';
   $('#btnSound').style.opacity=state.muted?.55:1;}
+let chosenMode='normal';
+function setMode(m){chosenMode=m;
+  $('#modeNormal').classList.toggle('sel',m==='normal');
+  $('#modeHard').classList.toggle('sel',m==='hard');}
 function begin(){
   audio();startAmbient();
+  state.mode=chosenMode;
   state.started=true;state.paused=false;state.frozen=false;
   $('#titleOv').classList.remove('open');renderAll();SFX.click();
-  toast('🔒 The door clicks shut behind you. <b>Search the study</b> — click anything that catches your eye.',4200);
+  toast((state.mode==='hard'?'🔒 <b>Hard mode</b> — 3 hints only, harsher scoring. ':'🔒 ')+'The door clicks shut. <b>Two chains</b>: desk &amp; cabinet, books &amp; fireplace. Journal is <b>J</b>.',4600);
 }
 function restart(startNow=true){
-  const muted=state.muted;state=fresh();state.muted=muted;
+  const muted=state.muted,mode=state.mode;state=fresh();state.muted=muted;state.mode=mode;chosenMode=mode;setMode(mode);
   closeModal();['pauseOv','helpOv','winOv'].forEach(id=>$('#'+id).classList.remove('open'));
   renderAll();
   if(startNow){state.started=true;$('#titleOv').classList.remove('open');renderAll();
@@ -829,6 +1079,9 @@ function togglePause(force){
   $('#pauseOv').classList.toggle('open',state.paused);SFX.click();
 }
 $('#btnBegin').onclick=begin;
+$('#modeNormal').onclick=()=>{audio();SFX.click();setMode('normal');};
+$('#modeHard').onclick=()=>{audio();SFX.click();setMode('hard');};
+$('#btnJournal').onclick=()=>{audio();if(state.started)openJournal();};
 $('#btnHint').onclick=()=>{audio();hint();};
 $('#btnPause').onclick=()=>togglePause();
 $('#btnResume').onclick=()=>togglePause(false);
@@ -863,6 +1116,7 @@ document.addEventListener('keydown',e=>{
   if(k==='p'||k==='P'){togglePause();return;}
   if(k==='r'||k==='R'){restart(state.started);return;}
   if(k==='h'||k==='H'){hint();return;}
+  if(k==='j'||k==='J'){if(state.started)openJournal();return;}
   if(k==='m'||k==='M'){$('#btnSound').click();return;}
   if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();
     setKFocus((kFocus+1+HOTSPOTS.length)%HOTSPOTS.length);return;}
@@ -877,15 +1131,23 @@ function sceneSetup(n,play){
   state.started=true;state.frozen=!play;
   $('#titleOv').classList.remove('open');
   if(n===1){state.started=false;state.frozen=true;state.elapsed=0;
-    $('#titleOv').classList.add('open');}
-  if(n===2){state.inv=['brassKey','note'];state.brassTaken=state.cabinetOpen=
-    state.noteTaken=state.noteRead=state.clockSeen=true;state.elapsed=252;
-    renderAll();openSafe();state.code='11';renderCode();return;}
-  if(n===3){state.inv=['brassKey'];state.brassTaken=state.cabinetOpen=true;
-    state.elapsed=138;renderAll();openCabinet();return;}
-  if(n===4){state.inv=['brassKey','note','ironKey'];
-    state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=
-    state.clockSeen=state.safeOpen=state.ironTaken=true;
+    $('#titleOv').classList.add('open');renderAll();return;}
+  if(n===2){state.inv=['brassKey','litCandle','note','magnifier'];
+    state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
+    state.candleTaken=state.magTaken=state.paintSeen=state.paintMag=state.clockSeen=true;
+    state.journal=['clock','note','heat','painting','paintMag'];state.elapsed=252;
+    renderAll();openSafe();state.code='08';renderCode();return;}
+  if(n===3){state.inv=['brassKey','litCandle','note','magnifier'];
+    state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
+    state.candleTaken=state.magTaken=state.paintSeen=state.paintMag=state.clockSeen=
+    state.verseSeen=true;
+    state.journal=['clock','note','heat','painting','paintMag','verse'];state.elapsed=318;
+    renderAll();openJournal();return;}
+  if(n===4){state.inv=['brassKey','note','magnifier','oiledKey'];
+    state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
+    state.paintMag=state.clockSeen=state.booksSolved=state.oilTaken=
+    state.safeOpen=state.ironTaken=state.oiled=true;
+    state.journal=Object.keys(JOURNAL);
     state.locks=[true,true,true];state.elapsed=386;
     renderAll();openDoor();return;}
   renderAll();
