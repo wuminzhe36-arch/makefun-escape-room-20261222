@@ -234,6 +234,7 @@
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
   #roomArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .fx{position:absolute;pointer-events:none;z-index:4}
   .fxFire{left:44%;top:58%;width:15%;height:26%;border-radius:50%;
     background:radial-gradient(ellipse,rgba(255,150,50,.34),rgba(255,90,20,.12) 55%,transparent 72%);
@@ -454,13 +455,69 @@
     .closeX{width:40px;height:40px}
     .slot{width:42px;height:42px}
   }
+  /* ===== v8 proactive audit ===== */
+  #dawn{position:absolute;inset:0;z-index:38;pointer-events:none;opacity:0;
+    background:radial-gradient(55% 85% at 93% 48%,rgba(255,244,205,.96),rgba(255,205,120,.55) 34%,rgba(120,160,220,.18) 58%,transparent 76%)}
+  #dawn.open{animation:dawnIn 1.15s ease-out forwards}
+  @keyframes dawnIn{from{opacity:0;transform:translateX(4%)}to{opacity:1;transform:none}}
+  #bestLine{display:none;margin-top:12px;color:#ffe9b8;font-size:clamp(10px,1vw,14px);letter-spacing:.08em}
+  #bestLine.show{display:block}
+  #bestLine b{color:#fff3cf}
+  #winBadges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
+  #winBadges span{border:1px solid rgba(216,179,106,.5);background:rgba(8,10,12,.62);border-radius:999px;
+    padding:.38em .9em;font-size:clamp(10px,1vw,13px);letter-spacing:.08em;color:#ffe9b8}
+  .lockRow .ic svg{width:38px;height:38px}
+  @media (prefers-reduced-motion:reduce){#dawn.open{animation-duration:.01s}}
+  /* ===== v9 proactive audit ===== */
+  #objective .pill.milestone{animation:milestonePulse .9s ease}
+  @keyframes milestonePulse{35%{border-color:#ffe9ae;box-shadow:0 0 22px rgba(243,216,148,.75),inset 0 1px 0 rgba(255,240,200,.35)}}
+  body:has(#pauseOv.open) #inventory,body:has(#helpOv.open) #inventory,body:has(#winOv.open) #inventory{pointer-events:none;filter:saturate(.55) brightness(.72)}
+  /* ===== v10 final comprehensive pass ===== */
+  body:has(.overlay.open) #hotspots{pointer-events:none}
+  body:has(#modalOv.open) #inventory{pointer-events:none;filter:saturate(.55) brightness(.72)}
+  #bestLine{background:rgba(6,9,13,.68);border:1px solid rgba(216,179,106,.3);border-radius:999px;
+    padding:.42em .95em;width:max-content;max-width:100%;backdrop-filter:blur(4px)}
+  .fxFire{animation:fxFlick 2.8s ease-in-out infinite}
+  @keyframes fxFlick{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:1;transform:scale(1.05,1.1)}55%{opacity:.6}75%{opacity:.95;transform:scale(1.03,1.07)}}
+  @media (max-aspect-ratio:1/1){
+    /* Portrait phones: the room stays 16:9 and in register, but every
+       readable/tappable layer moves to the full viewport instead of being
+       clipped inside the letterboxed stage. */
+    #hud{position:fixed;top:0;left:0;right:0;height:52px;z-index:60}
+    #objective{top:54px}
+    #inventory{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;max-width:98vw}
+    #slots{gap:5px!important}.slot{width:38px;height:38px}
+    #toast{position:fixed;bottom:96px;z-index:70;width:min(92vw,560px)}
+    .overlay{position:fixed;inset:0;z-index:65;padding:64px 8px 92px;overflow:auto}
+    .card{width:min(680px,96vw);max-height:calc(100dvh - 156px)}
+    #titleOv{padding:28px 18px 40px;align-items:flex-start;overflow:auto;
+      background:linear-gradient(180deg,rgba(3,6,10,.88),rgba(3,6,10,.55) 62%,rgba(3,6,10,.25))}
+    #titleBox{width:min(520px,94vw);margin:0 auto}
+    #titleBox h1{font-size:clamp(38px,11vw,58px)}
+    #titleBox p{font-size:15px}
+    .controls span{font-size:11px}
+    .modeRow{flex-wrap:wrap}
+    #btnContinue{margin:10px 0 0}
+    .journalList{grid-template-columns:1fr;max-height:none;overflow:visible}
+    .safeWrap{grid-template-columns:1fr}
+    .safeDoor{max-height:30dvh;aspect-ratio:16/8}
+    .split{grid-template-columns:1fr}
+    .art .crop{min-height:180px}
+    .book{width:58px;height:128px}
+  }
+  @media (max-height:520px) and (min-aspect-ratio:1/1){
+    .overlay{padding:48px 6px 84px}
+    #titleBox p{display:none}
+    .controls{margin:8px 0}
+    #titleBox h1{font-size:clamp(28px,7vh,44px)}
+  }
 </style>
 </head>
 <body>
 <div id="stage" aria-label="The Silent Hour escape room game">
   <!-- ======================= THE ROOM ======================= -->
-  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night" decoding="async" fetchpriority="high"><div id="clockFace" aria-hidden="true"><svg viewBox="0 0 100 100"><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(30 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(60 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(120 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(150 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(210 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(240 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(300 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(330 50 50)"/><line x1="50" y1="50" x2="50" y2="28" stroke="#241a08" stroke-width="5.2" stroke-linecap="round" transform="rotate(353.5 50 50)"/><line x1="50" y1="50" x2="50" y2="14" stroke="#241a08" stroke-width="3.4" stroke-linecap="round" transform="rotate(282 50 50)"/><circle cx="50" cy="50" r="4.2" fill="#8a6a2e" stroke="#3a2812"/></svg></div><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
-  <div class="vignette"></div><div class="grain"></div>
+  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night" decoding="async" fetchpriority="high"><div id="clockFace" aria-hidden="true"><svg viewBox="0 0 100 100"><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(30 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(60 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(120 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(150 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(210 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(240 50 50)"/><line x1="50" y1="6" x2="50" y2="14" stroke="#4a3418" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(300 50 50)"/><line x1="50" y1="6" x2="50" y2="11" stroke="#4a3418" stroke-width="1.5" transform="rotate(330 50 50)"/><line x1="50" y1="50" x2="50" y2="28" stroke="#241a08" stroke-width="5.2" stroke-linecap="round" transform="rotate(353.5 50 50)"/><line x1="50" y1="50" x2="50" y2="14" stroke="#241a08" stroke-width="3.4" stroke-linecap="round" transform="rotate(282 50 50)"/><circle cx="50" cy="50" r="4.2" fill="#8a6a2e" stroke="#3a2812"/></svg></div><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div>
+  <div class="vignette"></div><div class="grain"></div><div id="dawn" aria-hidden="true"></div>
 
   <!-- hotspots injected by JS -->
   <div id="hotspots"></div>
@@ -469,11 +526,11 @@
   <header id="hud">
     <div class="brand"><div class="moon"></div><div><b>THE SILENT HOUR</b><small>ESCAPE ROOM</small></div></div>
     <div id="objective"><div class="pill"><span class="dot"></span><span id="objText" aria-live="polite">Find a way out of the study</span>
-      <span id="steps"></span></div></div>
-    <div id="timer" title="Elapsed time">00:00</div>
+      <span id="steps" aria-hidden="true"></span></div></div>
+    <div id="timer" title="Elapsed time" aria-label="Elapsed time">00:00</div>
     <button class="hbtn" id="btnJournal" title="Journal (J)" aria-label="Journal">✎</button>
     <button class="hbtn" id="btnHint" title="Hint (H)" aria-label="Hint">?</button>
-    <button class="hbtn" id="btnSound" title="Sound on/off (M)" aria-label="Toggle sound">♪</button>
+    <button class="hbtn" id="btnSound" title="Sound on/off (M)" aria-label="Mute sound" aria-pressed="false">♪</button>
     <button class="hbtn" id="btnPause" title="Pause (P / Esc)" aria-label="Pause">❚❚</button>
     <button class="hbtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button>
   </header>
@@ -481,7 +538,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- inventory -->
-  <nav id="inventory" aria-label="Inventory"><div class="lab">INVENTORY</div><div id="slots" style="display:flex;gap:8px"></div></nav>
+  <nav id="inventory" aria-label="Inventory"><span class="sr-only" aria-live="polite" id="invLive"></span><div class="lab">INVENTORY</div><div id="slots" style="display:flex;gap:8px"></div></nav>
 
   <!-- title -->
   <section class="overlay" id="titleOv">
@@ -502,6 +559,7 @@
         <button class="modeBtn" id="modeHard" role="radio" aria-checked="false">Hard — 3 hints, harsher scoring</button>
       </div>
       <button class="btn" id="btnBegin">Begin the escape →</button><button class="btn ghost" id="btnContinue">Continue saved escape</button>
+      <div id="bestLine" aria-live="polite"></div>
       <div class="locksLine"><span>Three locks</span><span>Two clue chains</span><span>One lying clock</span></div>
     </div>
   </section>
@@ -512,7 +570,7 @@
   </section>
 
   <!-- pause -->
-  <section class="overlay" id="pauseOv">
+  <section class="overlay" id="pauseOv" role="dialog" aria-modal="true" aria-label="Pause">
     <div class="card" style="width:min(520px,92%);text-align:center">
       <h2>PAUSED</h2><div class="sub">The house holds its breath</div>
       <p id="pauseObj">Find a way out of the study.</p>
@@ -525,7 +583,7 @@
   </section>
 
   <!-- help -->
-  <section class="overlay" id="helpOv">
+  <section class="overlay" id="helpOv" role="dialog" aria-modal="true" aria-label="Help">
     <div class="card" style="width:min(620px,92%)">
       <button class="closeX" data-close="helpOv" aria-label="Close">✕</button>
       <h2>HOW TO PLAY</h2><div class="sub">Search · deduce · escape</div>
@@ -550,19 +608,21 @@
   </section>
 
   <!-- win -->
-  <section class="overlay" id="winOv">
+  <section class="overlay" id="winOv" role="dialog" aria-modal="true" aria-label="Win">
     <div class="card" style="width:min(640px,92%);text-align:center">
       
       <h2>YOU ESCAPED</h2><div class="sub">The silent hour is over</div>
       <div id="winRank">S</div><div class="stars" id="winStars">★★★</div>
       <p>The third lock sighs open. Cool dawn air, wet grass, and the whole
          sleeping house behind you — none the wiser.</p>
+      <div id="winBadges"></div>
       <div class="statGrid">
         <div><b id="winTime">00:00</b><span>Time</span></div>
         <div><b id="winHints">0</b><span>Hints</span></div>
         <div><b id="winScore">0</b><span>Score</span></div>
         <div><b id="winWrong">0</b><span>Wrong tries</span></div>
         <div><b id="winMode">Normal</b><span>Mode</span></div>
+        <div><b id="winClues">0/8</b><span>Clues found</span></div>
       </div>
       <div class="row"><button class="btn" id="btnAgain">Play again</button></div>
     </div>
@@ -573,11 +633,6 @@
 'use strict';
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const NS='http://www.w3.org/2000/svg';
-function el(name,attrs,parent){const n=document.createElementNS(NS,name);
-  for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
-let seed=1897; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
-const pick=a=>a[Math.floor(rnd()*a.length)];
 
 /* ================= procedural room dressing ================= */
 /* art is painted; no procedural dressing */
@@ -640,11 +695,13 @@ const ICON={
    ${open?'<path d="M20 52 l4 4 l8-9" fill="none" stroke="#2e5a3a" stroke-width="3" stroke-linecap="round"/>':''}</svg>`,
  lockKind:(kind,open)=>{
   if(kind===1)return `<svg viewBox="0 0 64 64">
-    <rect x="6" y="14" width="34" height="36" rx="4" fill="${open?'#8a6a2e':'#c9a24e'}" stroke="#4a3418" stroke-width="2.2"/>
-    <rect x="6" y="14" width="34" height="8" fill="rgba(255,243,207,.45)"/>
-    <rect x="${open?20:38}" y="26" width="20" height="12" rx="2" fill="#d7dee6" stroke="#5a6a78" stroke-width="1.8"/>
-    <circle cx="20" cy="25" r="2.4" fill="#4a3418"/><circle cx="20" cy="39" r="2.4" fill="#4a3418"/>
-    <circle cx="23" cy="32" r="5" fill="#241a08"/></svg>`;
+    <rect x="4" y="10" width="30" height="44" rx="5" fill="${open?'#8a6a2e':'#c9a24e'}" stroke="#4a3418" stroke-width="2.4"/>
+    <rect x="4" y="10" width="30" height="9" rx="4" fill="rgba(255,243,207,.5)"/>
+    <rect x="${open?16:30}" y="25" width="28" height="14" rx="3" fill="#e2e9f0" stroke="#5a6a78" stroke-width="2"/>
+    <path d="M${open?22:36} 32 h16" stroke="#8b98a6" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="15" cy="20" r="2.6" fill="#4a3418"/><circle cx="15" cy="44" r="2.6" fill="#4a3418"/>
+    <circle cx="19" cy="32" r="6" fill="#241a08" stroke="#e9c877" stroke-width="1.6"/>
+    <rect x="17.6" y="32" width="2.8" height="7" rx="1.4" fill="#e9c877"/></svg>`;
   if(kind===2)return `<svg viewBox="0 0 64 64">
     <circle cx="24" cy="32" r="13" fill="${open?'#8a6a2e':'#c9a24e'}" stroke="#4a3418" stroke-width="2.2"/>
     <circle cx="24" cy="32" r="8.5" fill="none" stroke="rgba(255,243,207,.55)" stroke-width="1.6"/>
@@ -654,14 +711,6 @@ const ICON={
     <path d="M24 32 L${open?46:52} ${open?20:32}" stroke="#fff3cf" stroke-width="2" stroke-linecap="round"/></svg>`;
   return ICON.lock(open);}
 };
-function renderLocks(){
-  const g=$('#lockIcons');g.innerHTML='';
-  [[90.2,36.5],[90.2,49.5],[90.2,62.5]].forEach(([x,y],i)=>{
-    const d=document.createElement('div');d.className='lk';
-    d.style.left=x+'%';d.style.top=y+'%';
-    d.innerHTML=ICON.lock(state.locks[i]);g.appendChild(d);
-  });
-}
 
 /* ================= state ================= */
 const CODE='0874';
@@ -674,6 +723,7 @@ function fresh(){return{started:false,paused:false,won:false,frozen:false,elapse
   candleTaken:false,magTaken:false,verseSeen:false,booksSolved:false,oilTaken:false,
   paintSeen:false,paintMag:false,clockSeen:false,safeOpen:false,ironTaken:false,oiled:false,locks:[false,false,false],code:'',muted:false};}
 let state=fresh();
+let runToken=0;let restartArmUntil=0;
 const ITEMS={brassKey:{name:'Brass key',icon:ICON.brassKey},
              matches:{name:'Matches',icon:ICON.matches},
              candle:{name:'Candle',icon:ICON.candle},
@@ -688,7 +738,7 @@ const JOURNAL={
  clock:['The grandfather clock','Stopped at <b>11:47</b> — thirteen minutes to midnight.'],
  note:['The sealed note (front)','“The safe remembers the hour this house fell silent — but <b>not as the clock shows it</b>. Two corrections, one for the hour, one for the minutes. Four numbers.”'],
  heat:['The note, warmed by candlelight','Hidden writing: “<b>The minutes are the mirror of the truth</b> — read them backwards.”'],
- painting:['The painting, “The Silent Hour”','A house at dusk, four stars burning brighter than the rest, a tiny clock frozen just before midnight.'],
+ painting:['The painting, “The Silent Hour”','A house at dusk, four windows lit, a tiny clock frozen just before midnight.'],
  paintMag:['The painting under the magnifier','A scratched inscription in the corner: “<b>The clock lies three hours fast.</b>”'],
  verse:['Verse carved on the mantel','“First <b>ember</b>, then <b>moon</b>, then <b>fern</b>, then <b>wine</b> — <b>ash</b> is for mourning; leave it.”'],
  books:['The bookshelf compartment','Behind the four books: a vial of <b>machine oil</b>. Something rusty will need it.'],
@@ -702,13 +752,13 @@ function openJournal(){
    <div class="journalList">${body}</div>
    <div class="journalFoot">
      <div class="hiddenClues">${Object.keys(JOURNAL).length-state.journal.length>0
-       ?(Object.keys(JOURNAL).length-state.journal.length)+' clue(s) still hidden in the room — the journal only records what you have truly found.'
+       ?(()=>{const left=Object.keys(JOURNAL).length-state.journal.length;return left+(left===1?' clue':' clues')+' still hidden in the room — the journal only records what you have truly found.';})()
        :'Every clue in the room is recorded here. The rest is deduction.'}</div>
-     <div class="scratch"><label>YOUR DEDUCTION</label>
-       <textarea id="scratchPad" rows="2" maxlength="240" placeholder="Work it out here — notes, numbers, false leads…">${state.scratch.replace(/</g,'&lt;')}</textarea></div>
+     <div class="scratch"><label for="scratchPad">YOUR DEDUCTION</label>
+       <textarea id="scratchPad" rows="2" maxlength="240" placeholder="Work it out here — notes, numbers, false leads…">${state.scratch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea></div>
    </div>
    <div class="row"><button class="btn" onclick="closeModal()">Back to the room</button></div>`);
-  const sp=$('#scratchPad');if(sp)sp.oninput=()=>{state.scratch=sp.value;};
+  const sp=$('#scratchPad');let scratchT=null;if(sp)sp.oninput=()=>{state.scratch=sp.value;clearTimeout(scratchT);scratchT=setTimeout(saveGame,400);};
 }
 const has=id=>state.inv.includes(id);
 function milestones(){return[
@@ -719,18 +769,21 @@ function objective(){
   let t;
   if(state.locks.every(Boolean))t='Step through the door — you are free';
   else if(state.oiled)t='Unlock the door\u2019s three locks with the oiled key';
-  else if(has('ironKey'))t=has('oil')?'The iron key is rusted solid — combine it with the oil vial':'The iron key is rusted solid — find something to free it (the books?)';
+  else if(has('ironKey'))t='The iron key is rusted solid — find a way to free it';
   else if(state.safeOpen)t='Take the iron key from the safe';
   else if(state.noteHeat&&state.paintMag)t='Both corrections found — deduce the four numbers';
   else if(!has('brassKey')&&!state.cabinetOpen)t='Search the study — two chains: the desk, and the bookshelf/fireplace';
   else if(!state.noteRead)t='Open the glass cabinet with the brass key and read the note';
-  else if(!state.noteHeat&&!state.paintMag)t='Two corrections to find: warm the note; magnify the painting (either order)';
-  else if(!state.noteHeat)t='One correction left: the note hides more — try candlelight and heat';
-  else t='One correction left: the painting hides more — examine it closely';
+  else if(!state.noteHeat&&!state.paintMag)t='Two corrections to find — neither is written in cold, plain sight';
+  else if(!state.noteHeat)t='One correction left — something you carry has not finished speaking';
+  else t='One correction left — something in the room has not finished speaking';
   return{t,n};
 }
+let lastMilestoneCount=-1;
 function renderObjective(){
-  const o=objective();$('#objText').textContent=o.t;
+  const o=objective();
+  if(lastMilestoneCount>=0&&o.n>lastMilestoneCount){const pill=$('#objective .pill');pill.classList.remove('milestone');void pill.offsetWidth;pill.classList.add('milestone');}
+  lastMilestoneCount=o.n;$('#objText').textContent=o.t;
   $('#steps').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<i class="${i<o.n?'done':''}"></i>`).join('');
   $('#pauseObj').textContent=o.t;
 }
@@ -741,7 +794,8 @@ function toast(html,ms=3400){const t=$('#toast');t.innerHTML=html;t.classList.ad
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 
 /* ================= audio (synthesised, offline) ================= */
-let AC=null,ambientGain=null,master=null;
+let AC=null,ambientGain=null,master=null,crackleTimer=null;
+function setAmbient(){if(ambientGain)ambientGain.gain.value=(state.muted||state.paused||state.won||!state.started)?0:0.028;}
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=.9;
     const comp=AC.createDynamicsCompressor();
@@ -785,9 +839,9 @@ function startAmbient(){
   let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.03*w)/1.03;d[i]=last*2.6;}
   const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
-  ambientGain=AC.createGain();ambientGain.gain.value=state.muted?0:0.028;
-  src.connect(f).connect(ambientGain).connect(out());src.start();
-  setInterval(()=>{if(state.started&&!state.paused&&!state.muted){
+  ambientGain=AC.createGain();ambientGain.gain.value=0;
+  src.connect(f).connect(ambientGain).connect(out());src.start();setAmbient();
+  if(crackleTimer)return;crackleTimer=setInterval(()=>{if(state.started&&!state.paused&&!state.muted){
     if(Math.random()<0.72)noiseBurst(.025+Math.random()*.05,.012+Math.random()*.02,1900+Math.random()*1800);
     if(Math.random()<0.16)noiseBurst(.09,.026,750);}},620);
 }
@@ -806,7 +860,7 @@ function renderInv(popId=null){
     box.appendChild(d);
   }
 }
-function give(id){if(!has(id))state.inv.push(id);renderInv(id);renderObjective();}
+function give(id){if(!has(id))state.inv.push(id);renderInv(id);renderObjective();const l=$('#invLive');if(l)l.textContent=ITEMS[id].name+' added to inventory';saveGame();}
 function removeItem(id){state.inv=state.inv.filter(x=>x!==id);if(state.sel===id)state.sel=null;}
 const RECIPES={'candle+matches':()=>{removeItem('candle');removeItem('matches');give('litCandle');SFX.match();
     toast('Match flares, wick catches — a <b>lit candle</b>. Warm light reveals what cold light cannot.',3800);},
@@ -833,8 +887,10 @@ const ITEM_DESC={brassKey:'A small brass key, teeth unworn. One little lock in t
  spoon:'A polished silver spoon. Tableware, not a lockpick — however it gleams.',
  ironKey:'A heavy iron door key, furred orange with rust. It will not turn like this.',
  oiledKey:'The iron key, oiled and turning sweetly. Three locks await.'};
-function inspectItem(id){SFX.paper();toast(`<b>${ITEMS[id].name}</b> — ${ITEM_DESC[id]||''}`,4200);}
+const overlayBlocking=()=>['titleOv','pauseOv','helpOv','winOv','modalOv'].some(id=>$('#'+id).classList.contains('open'));
+function inspectItem(id){if(!state.started||state.paused||state.won||overlayBlocking())return;SFX.paper();toast(`<b>${ITEMS[id].name}</b> — ${ITEM_DESC[id]||''}`,4200);}
 function clickItem(id){
+  if(!state.started||state.paused||state.won||overlayBlocking())return;
   audio();SFX.click();
   if(state.sel&&state.sel!==id){
     if([state.sel,id].sort().join('+')==='litCandle+note'){state.sel=null;renderInv();openNote();return;}
@@ -897,12 +953,6 @@ const ART={
  clock:`<div class="crop" style="background-image:url(art/room.jpg);background-position:68% 30%"></div>`,
  door:`<img src="art/door.jpg" alt="Locked oak door">`
 };
-function flavorArt(glyph,bg){return `<svg viewBox="0 0 420 300"><defs>
-  <radialGradient id="fg" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${bg[0]}"/>
-  <stop offset="1" stop-color="${bg[1]}"/></radialGradient></defs>
-  <rect width="420" height="300" fill="url(#fg)"/>
-  <text x="210" y="196" text-anchor="middle" font-size="128">${glyph}</text></svg>`;}
-
 function openDrawer(){
   if(state.brassTaken&&state.spoonTaken){openModal(`<h2>THE DESK DRAWER</h2><div class="sub">Searched</div>
     <div class="split"><div class="art">${ART.drawer}</div>
@@ -929,7 +979,7 @@ function openCabinet(){
     if(has('brassKey')){
       state.cabinetOpen=true;state.sel=null;renderInv();SFX.unlock();renderObjective();
       toast('The brass key turns. The cabinet doors swing open…',2800);
-      setTimeout(openCabinet,650);return;
+      const tok=runToken;setTimeout(()=>{if(tok===runToken&&state.started&&!state.won)openCabinet();},650);return;
     }
     SFX.rattle();
     openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Locked</div>
@@ -1033,10 +1083,10 @@ function openSafe(){
      <div class="safeDoor" style="background:url(art/safe.jpg) center/cover;border:1px solid rgba(216,179,106,.5)"></div><div><div id="safeDisplay">––––</div>
        <div class="leds" id="safeLeds"><i></i><i></i><i></i><i></i></div>
        <div class="keypad" id="keypad">
-         ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
-         <button class="key wide" data-k="C">CLEAR</button>
-         <button class="key" data-k="0">0</button>
-         <button class="key wide" data-k="E" style="color:#ffcf7a">TURN ⏎</button>
+         ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}" aria-label="Digit ${n}">${n}</button>`).join('')}
+         <button class="key wide" data-k="C" aria-label="Clear code">CLEAR</button>
+         <button class="key" data-k="0" aria-label="Digit 0">0</button>
+         <button class="key wide" data-k="E" style="color:#ffcf7a" aria-label="Turn the safe dial">TURN ⏎</button>
        </div>
        <p style="text-align:center;margin-top:12px;color:#c4b088;font-size:clamp(11px,1.05vw,14px)">
        ${state.noteHeat&&state.paintMag?'Both corrections are in your journal (J). Combine them — deduce, do not guess.'
@@ -1053,15 +1103,13 @@ function renderCode(){
   d.textContent=(state.code+'––––').slice(0,4).split('').join('');
   d.classList.remove('err');
   $$('#safeLeds i').forEach((led,i)=>led.classList.toggle('on',i<state.code.length));
-  const w=$('#safeWheelArt');if(w)w.style.transform=
-    `translate(-50%,-50%) rotate(${state.code.length*47}deg)`;
 }
 function lockoutLeft(){return Math.max(0,Math.ceil(state.lockoutLeft));}
 function renderLockout(){
   const m=$('#lockoutMsg');if(!m)return;const left=lockoutLeft();
   m.textContent=left?`Keypad locked — ${left}s. Use the time: check your journal (J).`:'';
   $$('#keypad .key').forEach(b=>b.disabled=left>0);
-  if(left)setTimeout(renderLockout,500);
+  if(left&&!renderLockout._t)renderLockout._t=setTimeout(()=>{renderLockout._t=null;renderLockout();},500);
 }
 function pressKey(k){
   audio();
@@ -1070,16 +1118,18 @@ function pressKey(k){
   if(k==='E'){submitCode();return;}
   if(state.code.length>=4)return;
   state.code+=k;SFX.beep();renderCode();
-  if(state.code.length===4)setTimeout(submitCode,320);
+  if(state.code.length===4){const tok=runToken,snap=state.code;setTimeout(()=>{if(tok===runToken&&state.code===snap)submitCode();},320);}
 }
 function submitCode(){
+  if(!modalOpen()||!$('#keypad'))return;
   if(lockoutLeft()>0){renderLockout();return;}
+  if(state.code.length===0)return;
   if(state.code.length<4){toast('The safe wants <b>four</b> numbers.');return;}
   if(state.code===CODE){
-    state.safeOpen=true;state.code='';addJournal('safe');renderLocks();renderObjective();SFX.safeOpen();
+    state.safeOpen=true;state.code='';addJournal('safe');renderObjective();SFX.safeOpen();
     const art=document.querySelector('.safeDoor');if(art)art.classList.add('safeOpenAnim');
     toast('<b>Clunk.</b> The deduction holds — the safe swings open…',3000);
-    setTimeout(openSafe,900);
+    const tok=runToken;setTimeout(()=>{if(tok===runToken&&state.started&&!state.won&&state.safeOpen)openSafe();},900);
   }else{
     SFX.error();state.wrong++;state.codeWrong++;
     const entered=state.code;
@@ -1126,7 +1176,7 @@ function openDoor(){
       toast('The rusty key enters, grinds — and will not turn. <b>Oil it first</b> (select key, click oil vial).',4200);return;}
     if(!has('oiledKey')){SFX.rattle();
       toast(state.sel==='spoon'?'The spoon bends alarmingly. It is a spoon.':'It rattles, but holds. You need the <b>iron key</b>, freed of rust.');return;}
-    state.locks[i]=true;state.sel=null;renderInv();renderLocks();renderObjective();SFX.unlock(i);
+    state.locks[i]=true;state.sel=null;renderInv();renderObjective();SFX.unlock(i);
     const left=state.locks.filter(x=>!x).length;
     toast(left?`<b>${LOCK_NAMES[i][0]}</b> opens. ${left} lock${left>1?'s':''} to go.`
               :'The last lock sighs open. Dawn is on the other side of that door.',3200);
@@ -1137,9 +1187,11 @@ function openDoor(){
   if(esc)esc.onclick=winGame;
 }
 function winGame(){
-  closeModal();SFX.creak();renderLocks();
-  state.won=true;state.frozen=true;clearSave();
+  const tok=runToken;closeModal();SFX.creak();
+  state.won=true;state.frozen=true;restartArmUntil=0;clearSave();setAmbient();
+  const dawn=$('#dawn');dawn.classList.remove('open');void dawn.offsetWidth;dawn.classList.add('open');
   setTimeout(()=>{
+    if(tok!==runToken||!state.won)return;
     SFX.win();
     const secs=Math.floor(state.elapsed);
     const timePen=Math.round(secs*(state.mode==='hard'?1.2:0.6));
@@ -1153,7 +1205,18 @@ function winGame(){
     $('#winTime').textContent=fmt(secs);
     $('#winHints').textContent=state.hints;
     $('#winScore').textContent=score;
-    $('#winOv').classList.add('open');
+    $('#winClues').textContent=state.journal.length+'/'+Object.keys(JOURNAL).length;
+    const prevBest=loadBest(),isBest=!prevBest||score>prevBest.score;
+    if(isBest)saveBest({score,rank,secs,mode:state.mode,hints:state.hints});
+    const badges=[];
+    if(isBest)badges.push('New best escape');
+    if(state.hints===0)badges.push('No hints used');
+    if(state.journal.length===Object.keys(JOURNAL).length)badges.push('Every clue found');
+    if(state.mode==='hard')badges.push('Hard mode cleared');
+    if(state.wrong===0)badges.push('Flawless — no wrong tries');
+    $('#winBadges').innerHTML=badges.map(b=>`<span>${b}</span>`).join('');
+    refreshBest();
+    $('#winOv').classList.add('open');$('#btnAgain').focus({preventScroll:true});
   },850);
 }
 const BOOKS=[['ember','EMBER','#8c3a22'],['moon','MOON','#3d5878'],['fern','FERN','#2e6b4a'],
@@ -1168,7 +1231,7 @@ function openBooks(){
    <b>EMBER · MOON · FERN · WINE · ASH</b> — and they move, like levers.
    ${state.verseSeen?'The mantel verse named an order…':'Somewhere, an order for them is written.'}</p>
    <div class="bookRow">${BOOKS.map(([id,name,col])=>
-     `<button class="book ${state.seq.includes(id)?'done':''}" data-book="${id}" style="background:linear-gradient(180deg,${col},#14100a)">${name}</button>`).join('')}</div>
+     `<button class="book ${state.seq.includes(id)?'done':''}" data-book="${id}" aria-label="Press the ${name} book" style="background:linear-gradient(180deg,${col},#14100a)">${name}</button>`).join('')}</div>
    <div class="seqDots">${SEQ.map((_,i)=>`<i class="${i<state.seq.length?'on':''}"></i>`).join('')}</div>
    <p style="text-align:center;color:#c4b088">${state.booksSolved
      ?'The compartment behind them stands open and empty — the oil is yours.'
@@ -1210,12 +1273,8 @@ function openFireplace(){
 const FLAVOR={
  window:['THE MOONLIT WINDOW','6% 22%',null,
    'Barred with iron, frosted at the corners — and the bars are set in stone, not wood. Not an exit, however long you stare. The door, and only the door.'],
- armchair:['THE ARMCHAIR','96% 88%',null,
-   'Still warm, or is that your imagination? A cushion, a cooling cup of tea, a book left open face-down. Whoever sat here left in no hurry at all.'],
  rug:['THE RUG','55% 98%',null,
-   'A Persian rug, worn thin by years of pacing. Under it: floorboards, nailed and ordinary — no trapdoor, whatever the novels promise.'],
- plant:['THE FERN','98% 62%',null,
-   'Thriving, smug, and entirely innocent. You check the pot anyway. Soil. A fern is a fern.']
+   'A Persian rug, worn thin by years of pacing. Under it: floorboards, nailed and ordinary — no trapdoor, whatever the novels promise.']
 };
 function openFlavor(id){
   const[t,pos,bg,text]=FLAVOR[id];SFX.click();
@@ -1239,6 +1298,11 @@ function interact(id){
     if(sel==='oil'&&id==='door'){state.sel=null;renderInv();toast('Oil on the locks alone does nothing — oil the <b>key</b> (select one, click the other).');return;}
     if(sel==='matches'&&id==='fireplace'){state.sel=null;renderInv();toast('The fire is already lit and well kept. Your matches are for something unlit — a candle, perhaps.');return;}
     if(sel==='candle'&&id==='fireplace'){state.sel=null;renderInv();toast('You could light it here — but matches are cleaner, and you may need the flame elsewhere. (Select candle, click matches.)');return;}
+    if(sel==='brassKey'&&id==='cabinet'){state.sel=null;renderInv();openCabinet();return;}
+    if((sel==='oiledKey'||sel==='ironKey')&&id==='door'){state.sel=null;renderInv();openDoor();return;}
+    if(sel==='note'&&id==='fireplace'){toast('Not into the flames — warmth at a distance, from a candle, is the trick.');return;}
+    if(sel==='litCandle'&&id==='fireplace'){toast('The hearth needs no help from your candle. Paper, held close, might.');return;}
+    toast(`<b>${ITEMS[sel].name}</b> has no use there. Click it again to put it away, or choose its true partner.`,3000);return;
   }
   if(id==='desk')openDrawer();
   else if(id==='cabinet')openCabinet();
@@ -1287,15 +1351,26 @@ function hintStage(){
 }
 function hint(){
   if(!state.started||state.won)return;
+  if(state.paused||modalOpen()){toast('Close this first — hints wait in the room (H).',2400);return;}
   const stage=hintStage();
   if(stage!==state.hintStage){state.hintStage=stage;state.hintTier=0;}
   if(state.mode==='hard'&&state.hints>=3){
     toast('Hard mode: your <b>3 hints are spent</b>. The journal (J) holds every clue — trust it.',4200);SFX.buzz();return;}
   if(state.hintTier>=3){toast('That is the whole hint for this step — the journal (J) has the rest.',3600);return;}
   const tier=state.hintTier++;
+  let hintText=HINTS[stage][tier];
+  if(stage===6&&has('oil'))hintText=['Rust, meet oil.','Combine the rusty key with the oil vial you already carry.','Select the rusty key, then click the oil vial.'][tier];
+  if(stage===5&&has('oil'))hintText=['Take the key; its cure is already in your pocket.','The oil vial you carry will free the rusty key.','Take the iron key, select it, then click the oil vial.'][tier];
+  if(stage===0&&state.magTaken)hintText=['One chain is started — the desk still glints.','Desk drawer: brass key + matches. The fireplace verse orders the books.','Take brass key & matches, read the mantel verse, then press EMBER, MOON, FERN, WINE.'][tier];
+  if(stage===1&&state.cabinetOpen)hintText=['The cabinet stands open — take what was left for you.','Note and candle, both. Then read the note.','Click the cabinet, take note & candle, click the note to read it.'][tier];
+  if(stage===2&&has('litCandle'))hintText=['Your flame is lit. Paper and warmth, and a lens on canvas.','Open the note and hold it to the candlelight; magnify the painting.','Note → “Hold it to the candlelight”. Painting → “Examine with magnifier”.'][tier];
+  if(stage===3&&state.noteHeat)hintText=['The minutes are settled. The hour still lies somewhere.','Small writing, scratched in varnish, wants a lens.','Use the magnifier on the painting.'][tier];
+  if(stage===3&&state.paintMag)hintText=['The hour is settled. The minutes still hide somewhere.','Cold light showed only half the note. Warmth shows the rest.','Combine candle+matches, open the note, hold it to the candlelight.'][tier];
+  if(stage===5&&state.booksSolved&&!state.oilTaken)hintText=['Take the key — and remember the compartment behind the books.','The oil vial still waits behind the four books.','Take the iron key, then the oil vial from the bookshelf compartment.'][tier];
+  if(stage===7&&state.locks.every(Boolean))hintText=['Every lock is open.','The door itself is the last step.','Click the door and step through.'][tier];
   const cost=[30,60,120][tier]*(state.mode==='hard'?2:1);
-  state.hints++;state.hintCost+=cost;SFX.click();
-  toast(`Hint ${tier+1}/3 (−${cost} pts): ${HINTS[stage][tier]}`,5600);
+  state.hints++;state.hintCost+=cost;SFX.click();saveGame();
+  toast(`Hint ${tier+1}/3 (−${cost} pts): ${hintText}`,5600);
 }
 
 /* ================= autosave ================= */
@@ -1304,16 +1379,66 @@ function saveGame(){
   try{
     localStorage.setItem(SETTINGS_KEY,JSON.stringify({muted:state.muted}));
     if(!state.started||state.won||state.frozen)return;
+    if(state.elapsed<2&&!state.inv.length&&!state.journal.length)return;
     const data={...state,started:false,paused:false,won:false,frozen:false,code:'',sel:null};
     localStorage.setItem(SAVE_KEY,JSON.stringify(data));
     const b=$('#btnContinue');if(b)b.classList.add('show');
   }catch(e){}
 }
+const BEST_KEY='silent-hour-best-v1';
+function loadBest(){
+  try{const b=JSON.parse(localStorage.getItem(BEST_KEY)||'null');
+    if(!b||!Number.isFinite(b.score)||!Number.isFinite(b.secs))return null;
+    return{score:Math.max(0,Math.floor(b.score)),rank:['S','A','B','C'].includes(b.rank)?b.rank:'C',
+      secs:Math.max(0,Math.floor(b.secs)),mode:b.mode==='hard'?'hard':'normal',
+      hints:Math.max(0,Math.floor(b.hints)||0)};}catch(e){return null;}
+}
+function saveBest(b){try{localStorage.setItem(BEST_KEY,JSON.stringify(b));}catch(e){}}
+function refreshBest(){
+  const el=$('#bestLine');if(!el)return;const b=loadBest();
+  el.classList.toggle('show',!!b);
+  if(b)el.innerHTML=`Best escape: <b>${b.rank} · ${b.score} pts</b> in ${fmt(b.secs)} (${b.mode==='hard'?'Hard':'Normal'}, ${b.hints} hint${b.hints===1?'':'s'})`;
+}
 function loadSave(){
   try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
     const data=JSON.parse(raw);
-    if(!data||!Array.isArray(data.inv)||!Array.isArray(data.journal)||!Array.isArray(data.locks))return null;
-    return {...fresh(),...data,started:false,paused:false,won:false,frozen:false,code:'',sel:null};
+    if(!data||typeof data!=='object'||!Array.isArray(data.inv)||!Array.isArray(data.journal)||!Array.isArray(data.locks))return null;
+    const clean={...fresh(),...data,started:false,paused:false,won:false,frozen:false,code:'',sel:null};
+    clean.inv=[...new Set(data.inv.filter(id=>ITEMS[id]))].slice(0,8);
+    clean.journal=[...new Set(data.journal.filter(id=>JOURNAL[id]))];
+    clean.locks=[0,1,2].map(i=>data.locks[i]===true);
+    clean.seq=[];if(Array.isArray(data.seq))for(const id of data.seq){if(SEQ[clean.seq.length]===id)clean.seq.push(id);else break;}
+    clean.mode=data.mode==='hard'?'hard':'normal';
+    clean.scratch=typeof data.scratch==='string'?data.scratch.slice(0,240):'';
+    ['elapsed','hints','hintTier','hintCost','wrong','codeWrong','lockoutLeft'].forEach(k=>{
+      clean[k]=Number.isFinite(data[k])?Math.max(0,data[k]):0;});
+    clean.hintStage=Number.isFinite(data.hintStage)?Math.max(-1,Math.min(7,Math.floor(data.hintStage))):-1;
+    clean.elapsed=Math.min(clean.elapsed,86400);clean.hintTier=Math.min(3,Math.floor(clean.hintTier));
+    clean.hints=Math.min(99,Math.floor(clean.hints));clean.hintCost=Math.min(9999,clean.hintCost);
+    clean.wrong=Math.min(999,Math.floor(clean.wrong));clean.codeWrong=Math.min(2,Math.floor(clean.codeWrong));
+    clean.lockoutLeft=Math.min(10,clean.lockoutLeft);
+    // Cross-field consistency: derive flags from what is held/found so a
+    // damaged save can never strand the player without a way forward.
+    const inv=new Set(clean.inv);
+    if(inv.has('litCandle')){inv.delete('candle');inv.delete('matches');}
+    if(inv.has('oiledKey')){inv.delete('ironKey');inv.delete('oil');}
+    if(clean.oiled||clean.locks.some(Boolean)){inv.add('oiledKey');inv.delete('ironKey');inv.delete('oil');}
+    if(inv.has('oiledKey')){clean.oiled=true;clean.ironTaken=true;clean.safeOpen=true;clean.oilTaken=true;clean.booksSolved=true;}
+    if(inv.has('ironKey')){clean.ironTaken=true;clean.safeOpen=true;}
+    if(clean.ironTaken&&!inv.has('ironKey')&&!inv.has('oiledKey'))inv.add('ironKey');
+    if(inv.has('oil')){clean.oilTaken=true;clean.booksSolved=true;}
+    if(inv.has('note')||inv.has('litCandle')){clean.noteTaken=true;clean.candleTaken=true;clean.cabinetOpen=true;}
+    if(inv.has('candle')){clean.candleTaken=true;clean.cabinetOpen=true;}
+    if(inv.has('brassKey')||inv.has('matches'))clean.brassTaken=true;
+    if(inv.has('spoon'))clean.spoonTaken=true;
+    if(inv.has('magnifier'))clean.magTaken=true;
+    if(clean.noteHeat&&!clean.journal.includes('heat'))clean.journal.push('heat');
+    if(clean.paintMag&&!clean.journal.includes('paintMag'))clean.journal.push('paintMag');
+    if(clean.safeOpen&&!clean.journal.includes('safe'))clean.journal.push('safe');
+    if(clean.booksSolved&&!clean.journal.includes('books'))clean.journal.push('books');
+    clean.inv=[...inv].slice(0,8);
+    ['drawerOpen','brassTaken','spoonTaken','cabinetOpen','noteTaken','noteRead','noteHeat','candleTaken','magTaken','verseSeen','booksSolved','oilTaken','paintSeen','paintMag','clockSeen','safeOpen','ironTaken','oiled','muted'].forEach(k=>{clean[k]=data[k]===true;});
+    return clean;
   }catch(e){return null;}
 }
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}
@@ -1323,10 +1448,10 @@ function restoreSettings(){try{const s=JSON.parse(localStorage.getItem(SETTINGS_
   if(typeof s.muted==='boolean')state.muted=s.muted;}catch(e){}}
 
 /* ================= flow ================= */
-function renderAll(){renderInv();renderObjective();renderTimer();renderLocks();
+function renderAll(){renderInv();renderObjective();renderTimer();
   $('#hud').style.visibility=state.started?'visible':'hidden';
   $('#btnSound').textContent=state.muted?'✕':'♪';
-  $('#btnSound').style.opacity=state.muted?.55:1;$('#btnSound').setAttribute('aria-label',state.muted?'Unmute sound':'Mute sound');saveGame();}
+  $('#btnSound').style.opacity=state.muted?.55:1;$('#btnSound').setAttribute('aria-pressed',state.muted?'true':'false');$('#btnSound').setAttribute('aria-label',state.muted?'Unmute sound':'Mute sound');saveGame();}
 let chosenMode='normal';
 function setMode(m){chosenMode=m;
   $('#modeNormal').classList.toggle('sel',m==='normal');
@@ -1336,13 +1461,14 @@ function setMode(m){chosenMode=m;
 function preloadArt(){['art/cabinet.jpg','art/safe.jpg','art/door.jpg'].forEach(src=>{
   const im=new Image();im.decoding='async';im.src=src;});}
 function begin(){
-  audio();startAmbient();preloadArt();clearSave();
+  runToken++;restartArmUntil=0;audio();startAmbient();preloadArt();clearSave();
+  const muted=state.muted;state=fresh();state.muted=muted;
+  $('#dawn').classList.remove('open');
   state.mode=chosenMode;
   state.started=true;state.paused=false;state.frozen=false;
   $('#titleOv').classList.remove('open');renderAll();SFX.click();
   toast((state.mode==='hard'?'<b>Hard mode</b> — 3 hints only, harsher scoring. ':'')+'The door clicks shut. <b>Two chains</b>: desk &amp; cabinet, books &amp; fireplace. Journal is <b>J</b>.',4600);
 }
-let restartArmUntil=0;
 function requestRestart(startNow=true){
   if(state.won||!state.started){restart(startNow);return;}
   if(Date.now()<restartArmUntil){restartArmUntil=0;restart(startNow);return;}
@@ -1351,8 +1477,9 @@ function requestRestart(startNow=true){
   toast('<b>Restart the room?</b> Progress, hints and score reset. Press restart again within a few seconds to confirm.',3400);
 }
 function restart(startNow=true){
-  clearSave();const muted=state.muted,mode=state.mode;state=fresh();state.muted=muted;state.mode=mode;chosenMode=mode;setMode(mode);
-  closeModal();['pauseOv','helpOv','winOv'].forEach(id=>$('#'+id).classList.remove('open'));
+  runToken++;clearSave();const muted=state.muted,mode=state.mode;state=fresh();state.muted=muted;state.mode=mode;chosenMode=mode;setMode(mode);
+  closeModal();$('#dawn').classList.remove('open');
+  ['pauseOv','helpOv','winOv'].forEach(id=>$('#'+id).classList.remove('open'));
   renderAll();
   if(startNow){state.started=true;$('#titleOv').classList.remove('open');renderAll();
     toast('↻ A new silent hour. The locks are fastened, the clock is stopped — begin again.',3600);}
@@ -1361,29 +1488,29 @@ function restart(startNow=true){
 function togglePause(force){
   if(!state.started||state.won)return;
   state.paused=force!==undefined?force:!state.paused;
-  $('#pauseOv').classList.toggle('open',state.paused);SFX.click();
+  $('#pauseOv').classList.toggle('open',state.paused);setAmbient();SFX.click();if(state.paused)$('#btnResume').focus({preventScroll:true});
 }
 $('#btnBegin').onclick=begin;
-$('#btnContinue').onclick=()=>{const saved=loadSave();if(!saved){refreshContinue();return;}
+$('#btnContinue').onclick=()=>{const saved=loadSave();if(!saved){refreshContinue();return;}runToken++;restartArmUntil=0;
   const muted=state.muted;state=saved;state.muted=muted;chosenMode=state.mode;setMode(state.mode);
   audio();startAmbient();preloadArt();state.started=true;state.paused=false;state.frozen=false;
   $('#titleOv').classList.remove('open');renderAll();SFX.click();
   toast('Welcome back. The room kept your place — journal is <b>J</b>.',3600);};
 $('#modeNormal').onclick=()=>{audio();SFX.click();setMode('normal');};
 $('#modeHard').onclick=()=>{audio();SFX.click();setMode('hard');};
-$('#btnJournal').onclick=()=>{audio();if(state.started)openJournal();};
+$('#btnJournal').onclick=()=>{audio();if(state.started&&!state.paused&&!modalOpen())openJournal();else if(state.started)toast('Close this first — the journal waits in the room (J).',2400);};
 $('#btnHint').onclick=()=>{audio();hint();};
 $('#btnPause').onclick=()=>togglePause();
 $('#btnResume').onclick=()=>togglePause(false);
-$('#btnHelp').onclick=()=>{$('#helpOv').classList.add('open');SFX.click();};
+$('#btnHelp').onclick=()=>{$('#helpOv').classList.add('open');SFX.click();const c=$('#helpOv [data-close]');if(c)c.focus({preventScroll:true});};
 $('#btnRestart').onclick=()=>{audio();requestRestart(state.started);};
 $('#btnRestart2').onclick=()=>requestRestart(true);
 $('#btnAgain').onclick=()=>restart(true);
 $('#btnSound').onclick=()=>{state.muted=!state.muted;audio();
-  if(ambientGain)ambientGain.gain.value=state.muted?0:0.028;
+  setAmbient();
   renderAll();if(!state.muted)SFX.click();
   toast(state.muted?'Sound off.':'♪ Sound on — hear that fire?',1800);};
-$$('[data-close]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.close).classList.remove('open');SFX.click();});
+$$('[data-close]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.close).classList.remove('open');SFX.click();const r=$('#btnHelp');if(r&&state.paused)r.focus({preventScroll:true});});
 $('#modalOv').addEventListener('click',e=>{if(e.target.id==='modalOv')closeModal();});
 
 let lastTick=performance.now();
@@ -1391,24 +1518,25 @@ setInterval(()=>{const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now
   if(state.started&&!state.paused&&state.lockoutLeft>0)state.lockoutLeft=Math.max(0,state.lockoutLeft-dt);
   if(state.started&&!state.paused&&!state.won&&!state.frozen){
     state.elapsed+=dt;renderTimer();
-    if(Math.floor(state.elapsed)%5===0)saveGame();}
+    const mark=Math.floor(state.elapsed/5);if(mark!==saveGame._mark){saveGame._mark=mark;saveGame();}}
 },250);
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){saveGame();
     if(state.started&&!state.paused&&!state.won)togglePause(true);
     if(AC&&AC.state==='running')AC.suspend();}
-  else if(AC&&!state.muted)AC.resume();
+  else if(AC&&!state.muted){AC.resume();setAmbient();}
 });
 document.addEventListener('keydown',e=>{
   const k=e.key;
   if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')){
     if(k==='Escape')e.target.blur();return;}
-  if(modalOpen()&&k==='Tab'){
-    const f=$$('#modalCard button:not(:disabled),#modalCard textarea,#modalCard [tabindex="0"]')
+  const topOv=['winOv','helpOv','pauseOv','modalOv','titleOv'].find(id=>$('#'+id).classList.contains('open'));
+  if(topOv&&k==='Tab'){
+    const f=$$('#'+topOv+' button:not(:disabled),#'+topOv+' textarea,#'+topOv+' [tabindex="0"]')
       .filter(n=>n.offsetParent!==null);
     if(f.length){const first=f[0],last=f[f.length-1];
-      if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('#modalCard'))){e.preventDefault();last.focus();}
+      if(e.shiftKey&&(document.activeElement===first||!f.includes(document.activeElement))){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
     return;}
   if(modalOpen()&&/^[0-9]$/.test(k)&&$('#keypad')){pressKey(k);return;}
@@ -1418,15 +1546,15 @@ document.addEventListener('keydown',e=>{
     if($('#helpOv').classList.contains('open')){$('#helpOv').classList.remove('open');return;}
     if(modalOpen()){closeModal();return;}
     togglePause();return;}
-  if(!state.started&&(k==='Enter'||k===' ')){e.preventDefault();begin();return;}
-  if(k==='p'||k==='P'){if(!modalOpen())togglePause();return;}
-  if(k==='r'||k==='R'){requestRestart(state.started);return;}
+  if(!state.started&&(k==='Enter'||k===' ')&&!['BUTTON','TEXTAREA','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();begin();return;}
+  if(k==='p'||k==='P'){if(!modalOpen()&&!$('#helpOv').classList.contains('open'))togglePause();return;}
+  if(k==='r'||k==='R'){if(!modalOpen()&&!$('#helpOv').classList.contains('open'))requestRestart(state.started);return;}
   if(k==='h'||k==='H'){if(!modalOpen()&&!state.paused)hint();return;}
   if(k==='j'||k==='J'){if(state.started&&!state.paused&&!modalOpen())openJournal();return;}
   if(k==='m'||k==='M'){$('#btnSound').click();return;}
-  if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();
+  if((k==='ArrowRight'||k==='ArrowDown')&&state.started&&!state.paused&&!modalOpen()&&!overlayBlocking()){e.preventDefault();
     setKFocus((kFocus+1+HOTSPOTS.length)%HOTSPOTS.length);return;}
-  if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();
+  if((k==='ArrowLeft'||k==='ArrowUp')&&state.started&&!state.paused&&!modalOpen()&&!overlayBlocking()){e.preventDefault();
     setKFocus((kFocus-1+HOTSPOTS.length)%HOTSPOTS.length);return;}
   if((k==='Enter'||k===' ')&&kFocus>=0&&!modalOpen()&&state.started&&!state.paused){
     e.preventDefault();audio();interact(HOTSPOTS[kFocus].id);}
@@ -1436,7 +1564,7 @@ document.addEventListener('keydown',e=>{
 function sceneSetup(n,play){
   state.started=true;state.frozen=!play;
   $('#titleOv').classList.remove('open');
-  if(n===1){state.started=false;state.frozen=true;state.elapsed=0;
+  if(n===1){state.started=false;state.frozen=true;state.elapsed=0;$('#btnContinue').classList.remove('show');$('#bestLine').classList.remove('show');
     $('#titleOv').classList.add('open');renderAll();return;}
   if(n===2){state.inv=['brassKey','litCandle','note','magnifier'];
     state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=state.noteHeat=
@@ -1458,7 +1586,7 @@ function sceneSetup(n,play){
     renderAll();openDoor();return;}
   renderAll();
 }
-restoreSettings();buildHotspots();refreshContinue();
+restoreSettings();buildHotspots();refreshContinue();refreshBest();
 const params=new URLSearchParams(location.search);
 const scene=parseInt(params.get('scene')||'0',10);
 if(scene>=1&&scene<=4)sceneSetup(scene,params.get('play')==='1');
