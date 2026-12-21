@@ -1,85 +1,63 @@
-# makefun-escape-room-20261222
+# THE SILENT HOUR — Escape Room (v3)
 
-[![make.fun · best-escape-room-game-20261221-1600](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600&ref=dcsr69pc)
-[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600&ref=dcsr69pc)
-[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600&ref=dcsr69pc)
+An original, fully offline escape-room game in a single static HTML file
+(plus painted room art in `game/art/`). You wake in a lamplit Victorian
+study: a stopped clock, a sealed note, five odd books — and a door with
+**three locks**. Nothing means quite what it first seems.
 
-# THE SILENT HOUR — Escape Room
+## The puzzle (two parallel chains, either order)
 
-An original, fully offline escape-room game in a single static HTML file.
-You wake in a lamplit Victorian study: moonlight at the window, a fire in
-the grate, a grandfather clock that stopped at **11:47** — and a door with
-**three locks**. Everything you need is hidden in plain sight.
+**Chain A — desk & cabinet:** desk drawer (brass key, matches, and a decoy
+silver spoon) → glass cabinet (sealed note + candle) → combine
+candle + matches into a lit candle → warm the note to reveal hidden ink.
 
-## The puzzle chain
+**Chain B — fireplace & bookshelf:** mantel verse → press the books in
+order (EMBER, MOON, FERN, WINE — never ASH) → compartment with machine
+oil; take the magnifier from the shelf and examine the painting.
 
-1. Search the **desk drawer** — a small brass key.
-2. Unlock the **glass cabinet** under the bookshelf — a sealed note.
-3. Read the note: the safe remembers *the hour this house fell silent*.
-   The painting **“The Silent Hour”** and the stopped clock tell you when.
-4. Enter the four-number code on the **safe keypad** — a heavy iron key.
-5. Turn the iron key in all **three door locks** and escape into the dawn.
+**The deduction:** the clock stopped at 11:47, but the note warns the safe
+remembers the hour *"not as the clock shows it"* — two corrections, one
+for the hour (painting, under the magnifier), one for the minutes (the
+warmed note). Deduce the four numbers; 1147 and its half-corrected cousins
+are decoys, and three wrong codes lock the keypad for 10 seconds
+(never forever). Inside the safe: a rusty iron key — combine it with the
+oil before the three door locks will turn.
 
-Along the way: examine the window, books, fireplace, armchair, rug (and the
-cat), and fern. Hints are there if you want them — each one costs score.
+Every clue is copied verbatim into the **journal (J)**. Hints come in
+**3 escalating tiers** (nudge → stronger → explicit) at rising score cost.
+**Hard mode** (title screen): only 3 hints, double hint cost, harsher time
+penalty, +300 score bonus. Ending rank **S/A/B/C** from time, hints and
+wrong attempts.
 
 ## Run it
 
-Option A — just open the game:
-
-```
-game/index.html
-```
-
-in any desktop browser. No server, no network, no external assets.
-
-Option B — build `out/` with Node 22+:
-
-```
-MAKEFUN_OUTPUT_DIR=out node main.ts
-```
-
-This copies `game/` and `screenshots/` to `out/` and writes
-`out/dossier.json`. Or serve locally with `node serve.ts`
-(http://localhost:8080).
+Open `game/index.html` in any desktop browser — no server, no network.
+Or build `out/` with Node 22+: `MAKEFUN_OUTPUT_DIR=out node main.ts`.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| Mouse click | Search objects, use inventory, press the keypad |
-| ← / → (or Tab) + Enter | Keyboard play: move between objects, examine |
-| 0–9 / Backspace | Type the safe code when the keypad is open |
-| **H** | Hint (costs score) |
-| **P** / Esc | Pause · close a close-up |
-| **R** | Restart |
-| **M** | Sound on / off |
-
-## Objective & scoring
-
-Escape as fast as you can. Score starts at 1500, ticking down with time and
-each hint; finish with a 1–3 star rating. The HUD shows your current
-objective, a six-step progress trail, elapsed time and your inventory bar.
+| Click object | Search / examine |
+| Click item, then item | Combine |
+| Click item, then object | Use item there |
+| **J** | Journal of clues |
+| **H** | Hint (3 tiers, costs score) |
+| 0–9 / Backspace | Safe keypad |
+| ← / → + Enter | Keyboard play |
+| **P** / Esc | Pause · close |
+| **R** / **M** | Restart · sound |
 
 ## Demo scenes
 
-Deterministic views for screenshots (real game render, timer frozen):
-
-- `game/index.html?scene=1` — title over the full study: window, bookshelf,
-  painting, fireplace, clock, safe, triple-locked door, desk, rug, inventory
-- `game/index.html?scene=2` — safe keypad close-up, code half-entered,
-  brass key + note in the inventory
-- `game/index.html?scene=3` — glass cabinet open, sealed-note clue revealed
-- `game/index.html?scene=4` — door close-up, all three locks open, iron key
-  in inventory, ready to escape
+- `game/index.html?scene=1` — title, Normal/Hard select, full study
+- `game/index.html?scene=2` — safe keypad mid-deduction
+- `game/index.html?scene=3` — journal with the clue chain
+- `game/index.html?scene=4` — door, all three locks open
 
 Add `&play=1` to unfreeze a scene and play from it.
 
 ## Tech
 
-Hand-illustrated room in inline SVG + CSS: layered gradients, damask
-wallpaper, stone fireplace with animated flames, moonlight shaft, lamp and
-fire glow, dust motes, procedural book spines and parquet. All sound is
-synthesised with WebAudio (fireplace crackle, keypad, locks, win chime) —
-zero external requests at runtime. `main.ts` uses only
-`node:fs`/`node:path`/`node:url`.
+Painted art (`game/art/*.jpg`, kept from v2) + inline SVG/CSS; all sound
+synthesised with WebAudio — zero external requests at runtime.
