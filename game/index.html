@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Silent Hour — Escape Room</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gold:#d8b36a;--gold2:#f3d894;--ink:#0b1118;--paper:#f2e3c2;
+    --panel:rgba(13,20,28,.88);--line:rgba(216,179,106,.45);
+  }
+  html,body{height:100%;background:#05080d;overflow:hidden}
+  body{font-family:Georgia,'Times New Roman',serif;color:#f5ead2;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1200px 700px at 50% 38%,#16222e 0%,#070b11 62%,#03050a 100%)}
+  #stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;max-height:100vh;
+    overflow:hidden;background:#0d1620;box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px rgba(216,179,106,.18)}
+  #room{position:absolute;inset:0;width:100%;height:100%}
+  .vignette{position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(115% 90% at 50% 42%,transparent 55%,rgba(2,5,9,.55) 100%),
+               linear-gradient(180deg,rgba(0,0,0,.35),transparent 14%,transparent 82%,rgba(0,0,0,.45))}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.05;mix-blend-mode:overlay;
+    background-image:repeating-conic-gradient(#fff 0 .0001turn,#000 .0002turn .0003turn);background-size:170px 170px}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;top:0;left:0;right:0;height:7.6%;min-height:44px;z-index:20;
+    display:flex;align-items:center;gap:1.2%;padding:0 1.4%;
+    background:linear-gradient(180deg,rgba(6,10,15,.92),rgba(6,10,15,.72) 75%,transparent)}
+  .brand{display:flex;align-items:center;gap:.55em;white-space:nowrap}
+  .brand .moon{width:1.55em;height:1.55em;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 36% 34%,#fff6da,#e8cf8f 55%,#a97f3d);
+    box-shadow:0 0 14px rgba(243,216,148,.75),inset -6px -3px 0 rgba(90,60,20,.45)}
+  .brand b{font-size:clamp(11px,1.35vw,19px);letter-spacing:.22em;color:var(--gold2);font-weight:600}
+  .brand small{display:block;font-size:clamp(7px,.62vw,9px);letter-spacing:.34em;color:#b9a67e;margin-top:1px}
+  #objective{flex:1;display:flex;justify-content:center;min-width:0}
+  #objective .pill{display:flex;align-items:center;gap:.6em;max-width:100%;
+    background:linear-gradient(180deg,rgba(38,32,20,.85),rgba(18,16,11,.85));
+    border:1px solid var(--line);border-radius:999px;padding:.42em 1.1em;
+    box-shadow:inset 0 1px 0 rgba(255,240,200,.15),0 4px 14px rgba(0,0,0,.45)}
+  #objective .dot{width:.55em;height:.55em;border-radius:50%;background:var(--gold2);
+    box-shadow:0 0 10px var(--gold2);animation:pulse 1.8s ease-in-out infinite;flex:none}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+  #objText{font-size:clamp(10px,1.12vw,16px);letter-spacing:.04em;color:#f7ecd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #steps{display:flex;gap:5px;align-items:center}
+  #steps i{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);display:block;opacity:.55}
+  #steps i.done{background:var(--gold2);opacity:1;box-shadow:0 0 7px rgba(243,216,148,.8)}
+  #timer{font-variant-numeric:tabular-nums;font-size:clamp(12px,1.3vw,19px);color:#ffeec4;
+    background:rgba(10,14,20,.7);border:1px solid rgba(216,179,106,.35);border-radius:8px;padding:.28em .6em;letter-spacing:.08em}
+  .hbtn{width:2.15em;height:2.15em;flex:none;border-radius:50%;cursor:pointer;color:var(--gold2);
+    background:radial-gradient(circle at 35% 30%,#3d4656,#161d27 72%);
+    border:1px solid var(--line);font-family:inherit;font-size:clamp(11px,1.05vw,16px);
+    display:flex;align-items:center;justify-content:center;transition:.15s}
+  .hbtn:hover{transform:translateY(-1px);border-color:var(--gold2);box-shadow:0 0 12px rgba(216,179,106,.45)}
+  .hbtn:focus-visible,.hotspot:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+  /* ---------- hotspots ---------- */
+  .hotspot{position:absolute;z-index:10;background:transparent;border:0;cursor:pointer;border-radius:14px}
+  .hotspot .tag{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,4px);
+    background:rgba(8,12,18,.92);color:#ffe9b8;border:1px solid var(--line);border-radius:999px;
+    padding:.3em .85em;font-size:clamp(9px,.95vw,14px);letter-spacing:.06em;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:.18s;font-family:Georgia,serif}
+  .hotspot:hover,.hotspot.kfocus{background:radial-gradient(ellipse at center,rgba(255,214,130,.13),transparent 70%);
+    box-shadow:inset 0 0 0 1.5px rgba(243,216,148,.55)}
+  .hotspot:hover .tag,.hotspot.kfocus .tag{opacity:1;transform:translate(-50%,0)}
+  .hotspot .spark{position:absolute;top:8%;right:10%;width:9px;height:9px;pointer-events:none;
+    background:radial-gradient(circle,#fff8dd,#f3d894 45%,transparent 72%);border-radius:50%;
+    animation:twinkle 2.6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.25)}}
+
+  /* ---------- inventory ---------- */
+  #inventory{position:absolute;left:50%;transform:translateX(-50%);bottom:1.6%;z-index:45;
+    display:flex;align-items:stretch;gap:8px;padding:7px 11px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(24,20,14,.92),rgba(10,12,16,.94));
+    border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,240,200,.14)}
+  #inventory .lab{align-self:center;font-size:clamp(7px,.66vw,10px);letter-spacing:.3em;color:#c9b183;
+    writing-mode:vertical-rl;transform:rotate(180deg);padding:2px 0}
+  .slot{width:clamp(44px,5vw,66px);height:clamp(44px,5vw,66px);border-radius:12px;position:relative;
+    background:radial-gradient(circle at 50% 32%,rgba(255,232,180,.13),rgba(0,0,0,.35) 75%);
+    border:1px solid rgba(216,179,106,.28);box-shadow:inset 0 2px 9px rgba(0,0,0,.75);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#e9d9ae}
+  .slot.empty{opacity:.5}
+  .slot.item{cursor:pointer;transition:.15s}
+  .slot.item:hover{border-color:var(--gold2);transform:translateY(-2px)}
+  .slot.sel{border-color:var(--gold2);box-shadow:0 0 16px rgba(243,216,148,.55),inset 0 0 12px rgba(243,216,148,.25)}
+  .slot svg{width:62%;height:58%}
+  .slot span{font-size:clamp(7px,.68vw,10px);letter-spacing:.05em;color:#dcc794}
+  .slot.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+
+  /* ---------- toast / narration ---------- */
+  #toast{position:absolute;left:50%;bottom:15.5%;transform:translate(-50%,10px);z-index:46;max-width:72%;
+    background:linear-gradient(180deg,rgba(20,17,11,.94),rgba(10,11,14,.94));border:1px solid var(--line);
+    border-radius:12px;padding:.65em 1.2em;text-align:center;font-size:clamp(11px,1.18vw,17px);
+    line-height:1.45;color:#f8eed4;opacity:0;pointer-events:none;transition:.3s;
+    box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast b{color:var(--gold2)}
+
+  /* ---------- overlays & modals ---------- */
+  .overlay{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:52px 0 104px;
+    background:radial-gradient(90% 90% at 50% 45%,rgba(4,7,11,.35),rgba(3,5,8,.78));backdrop-filter:blur(2px)}
+  .overlay.open{display:flex}
+  .card{position:relative;width:min(880px,92%);max-height:100%;overflow:auto;border-radius:18px;
+    background:linear-gradient(160deg,#232b36,#11161f 55%,#0b0f16);
+    border:1px solid rgba(216,179,106,.55);
+    box-shadow:0 34px 80px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 60px rgba(0,0,0,.5);
+    padding:clamp(14px,2.4vw,30px)}
+  .card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(216,179,106,.22);border-radius:13px;pointer-events:none}
+  .card h2{font-size:clamp(19px,2.5vw,34px);letter-spacing:.14em;color:var(--gold2);font-weight:600;text-align:center}
+  .card .sub{text-align:center;color:#cbb98d;letter-spacing:.26em;font-size:clamp(8px,.8vw,11px);margin:5px 0 14px;text-transform:uppercase}
+  .card p{font-size:clamp(12px,1.25vw,17px);line-height:1.65;color:#efe3c6}
+  .closeX{position:absolute;top:10px;right:12px;z-index:3;width:34px;height:34px;border-radius:50%;
+    background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--gold2);cursor:pointer;font-size:16px}
+  .closeX:hover{background:rgba(80,60,25,.6)}
+  .btn{display:inline-block;cursor:pointer;font-family:Georgia,serif;letter-spacing:.12em;
+    font-size:clamp(12px,1.2vw,17px);color:#241a08;padding:.72em 1.9em;border-radius:999px;border:1px solid #ffe9ae;
+    background:linear-gradient(180deg,#f7e2a4,#d8b36a 55%,#b08a42);
+    box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 #fffbe9;transition:.15s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.6),0 0 20px rgba(243,216,148,.5)}
+  .btn.ghost{background:rgba(255,240,200,.06);color:var(--gold2);border-color:var(--line);box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(14px,2.4vw,30px);align-items:center}
+  @media (max-width:700px){.split{grid-template-columns:1fr}}
+  .art{border-radius:12px;overflow:hidden;border:1px solid rgba(216,179,106,.35);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 10px 26px rgba(0,0,0,.5);background:#0a0f16}
+  .art svg{display:block;width:100%;height:auto;max-height:57vh}
+  .doorArt svg{display:block;width:100%;height:min(438px,57vh)}
+
+  /* title */
+  #titleOv{padding:0;background:linear-gradient(90deg,rgba(4,7,11,.74) 0%,rgba(4,7,11,.50) 40%,rgba(4,7,11,.10) 68%,transparent);
+    justify-content:flex-start;backdrop-filter:none}
+  #titleBox{margin-left:5%;width:min(500px,47%);text-align:left}
+  #titleBox .kicker{letter-spacing:.42em;font-size:clamp(8px,.85vw,12px);color:#d8c08a;text-transform:uppercase}
+  #titleBox h1{font-size:clamp(32px,4.9vw,68px);line-height:1.02;letter-spacing:.06em;margin:.14em 0 .1em;
+    background:linear-gradient(180deg,#fff3cf,#e9cd8a 55%,#a97f3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
+  #titleBox .rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:14px 0}
+  #titleBox p{font-size:clamp(12px,1.3vw,18px);line-height:1.7;color:#f0e4c8;text-shadow:0 2px 8px #000}
+  .controls{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 20px}
+  .controls span{font-size:clamp(9px,.9vw,13px);color:#e6d5a8;background:rgba(10,14,20,.72);
+    border:1px solid rgba(216,179,106,.35);border-radius:999px;padding:.38em .85em}
+  .controls b{color:#fff0c4}
+  .locksLine{display:flex;gap:16px;margin-top:16px;color:#cdbb8e;font-size:clamp(10px,1vw,14px);letter-spacing:.05em}
+
+  /* parchment note */
+  .parchment{background:
+      radial-gradient(120% 100% at 30% 20%,#f7ead0,#ecd9ae 55%,#d9bd83);
+    color:#3d2c14;border-radius:6px;padding:clamp(16px,2.6vw,34px);
+    box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 50px rgba(146,105,45,.35);
+    transform:rotate(-1.2deg);position:relative}
+  .parchment::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(120,85,35,.35),inset 6px 0 18px rgba(120,85,35,.18)}
+  .parchment h3{font-size:clamp(15px,1.7vw,23px);letter-spacing:.18em;text-align:center;color:#5a3d16;margin-bottom:.6em}
+  .parchment p{color:#43300f;font-style:italic;font-size:clamp(13px,1.45vw,20px);line-height:1.75;text-align:center}
+  .parchment .sig{text-align:right;font-style:italic;margin-top:.8em;color:#6b4a1c}
+  .wax{width:52px;height:52px;border-radius:50%;margin:12px auto 0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#b23a3a,#7c1d22 65%,#571216);color:#f3c9a0;font-size:22px;
+    box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 2px 5px rgba(255,255,255,.25)}
+
+  /* keypad safe */
+  .safeWrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.6vw,34px);align-items:center}
+  .safeDoor{aspect-ratio:1/1.08;border-radius:16px;position:relative;
+    background:linear-gradient(150deg,#46525f,#232c36 45%,#141a22 80%);
+    border:2px solid #5b6a78;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -14px 30px rgba(0,0,0,.65),0 22px 44px rgba(0,0,0,.65)}
+  .safeDoor::before{content:"";position:absolute;inset:9%;border-radius:12px;border:1px solid rgba(200,220,240,.22);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.7)}
+  .rivet{position:absolute;width:13px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#e8f0f6,#7d8b99 60%,#39434e);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+  .wheel{position:absolute;left:50%;top:56%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;border:10px solid #8b98a6;
+    background:radial-gradient(circle,#2a333e 58%,transparent 59%);
+    box-shadow:0 10px 24px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.14);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+  .wheel::before,.wheel::after{content:"";position:absolute;left:50%;top:50%;width:92%;height:9px;border-radius:5px;
+    background:linear-gradient(180deg,#c7d2dd,#6d7b89);transform:translate(-50%,-50%)}
+  .wheel::after{transform:translate(-50%,-50%) rotate(90deg)}
+  .wheel .hub{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2;
+    background:radial-gradient(circle at 35% 30%,#f0e2b0,#b08a42 65%,#6e521f);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+  .safeBrand{position:absolute;left:0;right:0;top:13%;text-align:center;letter-spacing:.4em;
+    font-size:clamp(9px,1vw,14px);color:#c8d4df;text-shadow:0 1px 2px #000}
+  #safeDisplay{font-family:'Courier New',monospace;font-size:clamp(22px,2.9vw,37px);letter-spacing:.42em;text-align:center;
+    color:#9fe8b0;background:linear-gradient(180deg,#0a1a10,#06120a);border:1px solid #2c5b3a;border-radius:10px;
+    padding:.32em .2em .32em .62em;text-shadow:0 0 12px rgba(120,255,160,.8);box-shadow:inset 0 3px 12px #000}
+  #safeDisplay.err{color:#ff9a8a;border-color:#7a352c;text-shadow:0 0 12px rgba(255,120,100,.85)}
+  .leds{display:flex;gap:10px;justify-content:center;margin:10px 0 14px}
+  .leds i{width:11px;height:11px;border-radius:50%;background:#26303a;border:1px solid #4a5866;display:block}
+  .leds i.on{background:#7fe89a;box-shadow:0 0 12px #7fe89a}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .key{cursor:pointer;font-family:Georgia,serif;font-size:clamp(16px,1.9vw,26px);color:#f3e6c2;padding:.42em 0;border-radius:11px;
+    background:linear-gradient(180deg,#3d4856,#1c242f);border:1px solid #5b6a78;
+    box-shadow:0 5px 0 #0c1118,0 9px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);transition:.08s}
+  .key:hover{border-color:var(--gold2);color:#fff3cf}
+  .key:active{transform:translateY(4px);box-shadow:0 1px 0 #0c1118}
+  .key.wide{font-size:clamp(11px,1.15vw,16px);letter-spacing:.14em}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}90%{transform:translateX(3px)}}
+
+  /* door locks */
+  .doorArt{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(216,179,106,.4);
+    box-shadow:0 18px 40px rgba(0,0,0,.65)}
+  .lockRow{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:13px;margin-bottom:11px;
+    background:linear-gradient(180deg,rgba(255,240,200,.07),rgba(0,0,0,.28));border:1px solid rgba(216,179,106,.3)}
+  .lockRow .ic{width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#4a3d22,#1c1710 72%);border:1px solid var(--line)}
+  .lockRow .ic svg{width:30px;height:30px}
+  .lockRow b{display:block;font-size:clamp(13px,1.35vw,18px);letter-spacing:.06em;color:#f7ecd2}
+  .lockRow small{color:#c4b088;font-size:clamp(10px,1vw,13px)}
+  .lockRow .st{margin-left:auto;font-size:clamp(10px,1vw,13px);letter-spacing:.18em;color:#ffab91;white-space:nowrap}
+  .lockRow.open .st{color:#9fe8b0}
+  .lockRow.open{border-color:rgba(140,230,160,.5)}
+  .lockRow button{margin-left:auto}
+
+  .stars{font-size:clamp(30px,4vw,52px);letter-spacing:.25em;text-align:center;color:#4a4030;margin:8px 0}
+  .stars .lit{color:var(--gold2);text-shadow:0 0 22px rgba(243,216,148,.85)}
+  .statGrid{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+  .statGrid div{background:rgba(255,240,200,.06);border:1px solid rgba(216,179,106,.3);border-radius:12px;
+    padding:10px 22px;text-align:center}
+  .statGrid b{display:block;font-size:clamp(17px,2vw,26px);color:#ffeec4}
+  .statGrid span{font-size:10px;letter-spacing:.28em;color:#c4b088;text-transform:uppercase}
+  .helpGrid{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;margin:14px auto;max-width:520px;
+    font-size:clamp(12px,1.2vw,16px);color:#efe3c6}
+  .helpGrid b{color:#ffe9b8;text-align:right;letter-spacing:.05em}
+  .flame{transform-origin:50% 100%;animation:flick 1.15s ease-in-out infinite alternate}
+  .flame2{animation-duration:.8s;animation-delay:.25s}
+  .flame3{animation-duration:1.5s;animation-delay:.5s}
+  @keyframes flick{from{transform:scaleY(.92) skewX(-2.4deg)}to{transform:scaleY(1.09) skewX(2.8deg)}}
+  .glowPulse{animation:gp 3.2s ease-in-out infinite}
+  @keyframes gp{50%{opacity:.72}}
+  .dust{animation:drift 9s linear infinite}
+  @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-46px)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="The Silent Hour escape room game">
+  <!-- ======================= THE ROOM ======================= -->
+  <svg id="room" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-label="A moody Victorian study at night: moonlit window, bookshelf, fireplace, painting, grandfather clock, safe and a door with three locks">
+    <defs>
+      <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#22384a"/><stop offset=".55" stop-color="#182b3a"/><stop offset="1" stop-color="#101e29"/>
+      </linearGradient>
+      <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0d1a26"/><stop offset="1" stop-color="#1a2f40"/>
+      </linearGradient>
+      <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="#0c1824"/><stop offset="1" stop-color="#1b3042"/>
+      </linearGradient>
+      <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a3220"/><stop offset=".5" stop-color="#5d4028"/><stop offset="1" stop-color="#2e1e12"/>
+      </linearGradient>
+      <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6b4a2c"/><stop offset=".5" stop-color="#54381f"/><stop offset="1" stop-color="#3a2614"/>
+      </linearGradient>
+      <linearGradient id="woodD" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4c331d"/><stop offset="1" stop-color="#2c1c0e"/>
+      </linearGradient>
+      <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6e3a6"/><stop offset=".5" stop-color="#c9a254"/><stop offset="1" stop-color="#7d5c24"/>
+      </linearGradient>
+      <linearGradient id="steelG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4b5866"/><stop offset=".5" stop-color="#2b3540"/><stop offset="1" stop-color="#161d26"/>
+      </linearGradient>
+      <radialGradient id="fireGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffb35c" stop-opacity=".85"/><stop offset=".55" stop-color="#e07a2e" stop-opacity=".34"/>
+        <stop offset="1" stop-color="#e07a2e" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffe9b0" stop-opacity=".9"/><stop offset=".5" stop-color="#f3c96b" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#f3c96b" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#cfe4ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0a1830"/><stop offset=".7" stop-color="#16304f"/><stop offset="1" stop-color="#1d4066"/>
+      </linearGradient>
+      <linearGradient id="paintSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b2f52"/><stop offset=".62" stop-color="#4a4a6e"/><stop offset="1" stop-color="#c98a4b"/>
+      </linearGradient>
+      <linearGradient id="velvetG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a8268"/><stop offset="1" stop-color="#1d4a3a"/>
+      </linearGradient>
+      <linearGradient id="rugG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7c2d35"/><stop offset="1" stop-color="#4c1a22"/>
+      </linearGradient>
+      <pattern id="damask" width="46" height="46" patternUnits="userSpaceOnUse">
+        <path d="M23 6 L30 18 L23 30 L16 18 Z M23 34 l4 6 -4 6 -4 -6Z" fill="none" stroke="#ffffff" stroke-opacity=".055"/>
+        <circle cx="0" cy="23" r="2.4" fill="#ffffff" fill-opacity=".05"/><circle cx="46" cy="23" r="2.4" fill="#ffffff" fill-opacity=".05"/>
+      </pattern>
+      <pattern id="stone" width="72" height="34" patternUnits="userSpaceOnUse">
+        <rect width="72" height="34" fill="#5a5348"/>
+        <rect x="1" y="1" width="34" height="15" rx="3" fill="#6b6254"/><rect x="37" y="1" width="34" height="15" rx="3" fill="#605748"/>
+        <rect x="-17" y="18" width="34" height="15" rx="3" fill="#655b4c"/><rect x="19" y="18" width="34" height="15" rx="3" fill="#5e5346"/>
+        <rect x="55" y="18" width="34" height="15" rx="3" fill="#6b6254"/>
+      </pattern>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <clipPath id="winClip"><path d="M48 402 L48 196 Q48 118 104 112 Q160 118 160 196 L160 402 Z"/></clipPath>
+      <clipPath id="paintClip"><rect x="486" y="118" width="198" height="140"/></clipPath>
+      <clipPath id="rugClip"><polygon points="430,592 952,592 1064,706 318,706"/></clipPath>
+    </defs>
+
+    <!-- walls & floor -->
+    <polygon points="0,0 1280,0 1112,96 168,96" fill="#0a141f"/>
+    <polygon points="0,0 168,96 168,522 0,648" fill="url(#wallL)"/>
+    <polygon points="1280,0 1112,96 1112,522 1280,648" fill="url(#wallR)"/>
+    <rect x="168" y="96" width="944" height="426" fill="url(#wallG)"/>
+    <rect x="168" y="96" width="944" height="426" fill="url(#damask)"/>
+    <polygon points="0,648 168,522 1112,522 1280,648 1280,720 0,720" fill="url(#floorG)"/>
+    <g id="parquet" stroke="#241608" stroke-opacity=".55" stroke-width="2"></g>
+    <g id="floorSheen"><ellipse cx="640" cy="640" rx="520" ry="66" fill="#ffca7a" opacity=".07" filter="url(#soft)"/></g>
+    <!-- crown + skirting + wainscot -->
+    <rect x="168" y="96" width="944" height="12" fill="#0d1a26"/>
+    <rect x="168" y="108" width="944" height="4" fill="url(#brassG)" opacity=".55"/>
+    <rect x="168" y="452" width="944" height="70" fill="#12222f"/>
+    <rect x="168" y="452" width="944" height="5" fill="#2a4256"/>
+    <g id="wainscot" fill="none" stroke="#274156" stroke-width="3"></g>
+    <rect x="168" y="510" width="944" height="12" fill="#0a1620"/>
+    <!-- ceiling beams -->
+    <g fill="#1c1208"><polygon points="250,0 300,0 330,96 296,96"/><polygon points="615,0 665,0 662,96 618,96"/>
+    <polygon points="980,0 1030,0 984,96 950,96"/></g>
+
+    <!-- moonlight shaft -->
+    <polygon points="70,180 160,220 470,560 250,600" fill="#bcd8ff" opacity=".10" filter="url(#soft)"/>
+    <polygon points="90,300 160,330 420,590 300,600" fill="#bcd8ff" opacity=".07" filter="url(#soft)"/>
+
+    <!-- ===== window (left wall) ===== -->
+    <g>
+      <ellipse cx="104" cy="250" rx="130" ry="190" fill="url(#moonGlow)" opacity=".5"/>
+      <path d="M40 410 L40 196 Q40 104 104 98 Q168 104 168 196 L168 410 Z" fill="#241708"/>
+      <g clip-path="url(#winClip)">
+        <rect x="40" y="100" width="128" height="310" fill="url(#skyG)"/>
+        <g id="winStars" fill="#eaf3ff"></g>
+        <circle cx="122" cy="168" r="27" fill="#f4ecd2"/>
+        <circle cx="122" cy="168" r="27" fill="none" stroke="#fff8e0" stroke-opacity=".6"/>
+        <circle cx="112" cy="158" r="5" fill="#ddd2ae"/><circle cx="132" cy="180" r="4" fill="#ddd2ae"/><circle cx="126" cy="152" r="3" fill="#e4d8b4"/>
+        <path d="M40 402 L40 340 Q80 306 116 336 Q146 312 168 338 L168 402Z" fill="#0a1a28"/>
+        <path d="M52 402 L66 330 L80 402Z M128 402 L142 322 L156 402Z" fill="#07131e"/>
+        <rect x="96" y="356" width="7" height="9" fill="#ffd98a"/><rect x="112" y="366" width="6" height="8" fill="#ffd98a" opacity=".8"/>
+      </g>
+      <path d="M48 402 L48 196 Q48 118 104 112 Q160 118 160 196 L160 402" fill="none" stroke="#3a2812" stroke-width="7"/>
+      <path d="M104 112 L104 402 M48 250 L160 250 M48 330 L160 330" stroke="#2c1e0e" stroke-width="6"/>
+      <rect x="34" y="404" width="140" height="13" rx="3" fill="url(#woodG)"/>
+      <!-- curtains -->
+      <path d="M36 104 Q58 220 44 418 L72 418 Q66 250 74 118 Q52 104 36 104Z" fill="#5e2430"/>
+      <path d="M172 104 Q150 220 164 418 L136 418 Q142 250 134 118 Q156 104 172 104Z" fill="#5e2430"/>
+      <path d="M48 130 Q58 260 52 400 M160 130 Q150 260 156 400" stroke="#7c3442" stroke-width="4" fill="none" opacity=".8"/>
+      <rect x="30" y="96" width="148" height="9" rx="4" fill="url(#brassG)"/>
+      <circle cx="28" cy="100" r="8" fill="url(#brassG)"/><circle cx="180" cy="100" r="8" fill="url(#brassG)"/>
+    </g>
+
+    <!-- ===== bookshelf + glass cabinet ===== -->
+    <g>
+      <ellipse cx="318" cy="528" rx="128" ry="14" fill="#000" opacity=".45" filter="url(#soft2)"/>
+      <rect x="206" y="118" width="224" height="404" rx="6" fill="url(#woodD)"/>
+      <rect x="206" y="118" width="224" height="404" rx="6" fill="none" stroke="#1d1106" stroke-width="3"/>
+      <path d="M196 122 L318 92 L440 122 L440 136 L196 136Z" fill="url(#woodG)"/>
+      <circle cx="318" cy="108" r="10" fill="url(#brassG)"/>
+      <rect x="220" y="140" width="196" height="248" fill="#170e05"/>
+      <g id="shelfBooks"></g>
+      <g fill="url(#woodG)"><rect x="216" y="216" width="204" height="9"/><rect x="216" y="292" width="204" height="9"/>
+      <rect x="216" y="368" width="204" height="9"/></g>
+      <!-- cabinet -->
+      <rect x="220" y="392" width="196" height="116" fill="#1d1207"/>
+      <g id="cabinetGlass">
+        <rect x="230" y="402" width="84" height="96" fill="#9fc4d8" opacity=".16"/>
+        <rect x="322" y="402" width="84" height="96" fill="#9fc4d8" opacity=".16"/>
+        <path d="M238 492 L292 406 L312 406 L258 492Z M330 492 L384 406 L398 406 L344 492Z" fill="#ffffff" opacity=".07"/>
+        <!-- silhouettes inside: decanter, envelope, goblet -->
+        <path d="M258 486 q-13-4-13-20 q0-13 9-19 l0-15 8 0 0 15 q9 6 9 19 q0 16-13 20Z" fill="#7a4a1e" opacity=".85"/>
+        <rect x="336" y="452" width="56" height="38" rx="3" fill="#e8d5a8" transform="rotate(-5 364 471)"/>
+        <path d="M338 454 L364 474 L390 452" fill="none" stroke="#b08a42" stroke-width="3"/>
+        <circle cx="364" cy="478" r="7" fill="#8c2731"/>
+        <path d="M292 442 h22 l-3 20 q-8 7-16 0Z M301 462 l0 18 M292 484 h20" stroke="#c9a254" stroke-width="4" fill="#c9a254" fill-opacity=".35"/>
+      </g>
+      <rect x="220" y="392" width="196" height="116" fill="none" stroke="#54381f" stroke-width="7"/>
+      <line x1="318" y1="392" x2="318" y2="508" stroke="#54381f" stroke-width="7"/>
+      <circle cx="306" cy="452" r="6" fill="url(#brassG)"/><circle cx="330" cy="452" r="6" fill="url(#brassG)"/>
+      <g id="cabLock"><circle cx="318" cy="478" r="11" fill="url(#brassG)" stroke="#5e4212" stroke-width="2"/>
+      <circle cx="318" cy="475" r="3.4" fill="#241708"/><rect x="316.4" y="475" width="3.2" height="7" fill="#241708"/></g>
+    </g>
+
+    <!-- ===== painting: The Silent Hour ===== -->
+    <g>
+      <rect x="466" y="104" width="238" height="168" rx="5" fill="#3a2a10"/>
+      <rect x="466" y="104" width="238" height="168" rx="5" fill="none" stroke="url(#brassG)" stroke-width="7"/>
+      <rect x="478" y="116" width="214" height="144" fill="none" stroke="#8a6a2e" stroke-width="3"/>
+      <g clip-path="url(#paintClip)">
+        <rect x="486" y="118" width="198" height="140" fill="url(#paintSky)"/>
+        <g id="paintStars" fill="#fff6da"></g>
+        <circle cx="636" cy="152" r="17" fill="#f6ecd0"/><circle cx="629" cy="146" r="3.4" fill="#ddd2ae"/>
+        <path d="M486 258 L486 214 Q540 188 592 210 Q640 192 684 214 L684 258Z" fill="#1c2b3a"/>
+        <path d="M486 258 L486 236 Q570 216 684 238 L684 258Z" fill="#12202c"/>
+        <!-- little house with lit windows + clock tower -->
+        <g><rect x="540" y="212" width="52" height="34" fill="#0e1a26"/>
+        <path d="M534 214 L566 192 L598 214Z" fill="#08121c"/>
+        <rect x="600" y="188" width="17" height="58" fill="#0e1a26"/><path d="M597 190 L608 172 L620 190Z" fill="#08121c"/>
+        <circle cx="608" cy="202" r="7" fill="#f2e3c2"/>
+        <path d="M608 202 L608 196 M608 202 L604 205" stroke="#241708" stroke-width="1.8"/>
+        <rect x="550" y="224" width="8" height="10" fill="#ffd98a"/><rect x="566" y="224" width="8" height="10" fill="#ffd98a"/>
+        <rect x="550" y="238" width="8" height="8" fill="#ffb35c"/><rect x="575" y="238" width="8" height="8" fill="#ffd98a"/></g>
+        <path d="M500 258 q6-26-4-40 M512 258 q-2-22 8-34 M660 258 q4-24-6-38" stroke="#0a1826" stroke-width="6" fill="none"/>
+        <rect x="486" y="118" width="198" height="140" fill="#ffe9b0" opacity=".05"/>
+      </g>
+      <rect x="540" y="262" width="90" height="15" rx="3" fill="url(#brassG)"/>
+      <text x="585" y="273.5" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="#3a2a10" font-family="Georgia,serif">THE SILENT HOUR</text>
+      <ellipse cx="585" cy="188" rx="150" ry="105" fill="url(#lampGlow)" opacity=".35"/>
+    </g>
+
+    <!-- ===== fireplace ===== -->
+    <g>
+      <ellipse cx="585" cy="530" rx="150" ry="15" fill="#000" opacity=".5" filter="url(#soft2)"/>
+      <ellipse class="glowPulse" cx="585" cy="440" rx="235" ry="150" fill="url(#fireGlow)"/>
+      <rect x="470" y="330" width="230" height="196" fill="url(#stone)"/>
+      <rect x="470" y="330" width="230" height="196" fill="none" stroke="#2e2820" stroke-width="3"/>
+      <rect x="456" y="312" width="258" height="22" rx="4" fill="url(#woodG)"/>
+      <rect x="456" y="312" width="258" height="6" fill="#8a653c"/>
+      <!-- mantel dressing: candlesticks, vase, tiny portrait -->
+      <g stroke="url(#brassG)" stroke-width="4"><path d="M492 312 v-26 M678 312 v-26"/></g>
+      <rect x="488" y="262" width="8" height="26" fill="#f2e8d2"/><rect x="674" y="262" width="8" height="26" fill="#f2e8d2"/>
+      <ellipse class="flame flame2" cx="492" cy="254" rx="5" ry="10" fill="#ffcf7a"/>
+      <ellipse class="flame flame3" cx="678" cy="254" rx="5" ry="10" fill="#ffcf7a"/>
+      <ellipse cx="492" cy="256" rx="26" ry="26" fill="url(#lampGlow)"/><ellipse cx="678" cy="256" rx="26" ry="26" fill="url(#lampGlow)"/>
+      <path d="M576 312 q-12-16-4-30 q3-6 13-6 q10 0 13 6 q8 14-4 30Z" fill="#2e5a6b"/>
+      <path d="M585 282 q-12-13-22-16 M585 282 q2-16-5-24 M585 282 q12-12 22-14" stroke="#3f7a52" stroke-width="3.5" fill="none"/>
+      <circle cx="562" cy="264" r="6.5" fill="#a83a4a"/><circle cx="580" cy="256" r="7.5" fill="#c4505f"/><circle cx="608" cy="266" r="6.5" fill="#a83a4a"/>
+      <rect x="620" y="282" width="34" height="30" fill="#241708" stroke="url(#brassG)" stroke-width="3"/>
+      <circle cx="637" cy="294" r="7" fill="#d9b48c"/><path d="M627 312 q10-10 20 0Z" fill="#33465e"/>
+      <!-- firebox -->
+      <path d="M512 526 L512 402 Q512 362 585 362 Q658 362 658 402 L658 526Z" fill="#120a06"/>
+      <path d="M512 526 L512 402 Q512 362 585 362 Q658 362 658 402 L658 526" fill="none" stroke="#241a10" stroke-width="8"/>
+      <ellipse cx="585" cy="508" rx="66" ry="20" fill="#ff8a3c" opacity=".55" filter="url(#soft2)"/>
+      <g><rect x="528" y="496" width="104" height="17" rx="8" fill="#3a2210" transform="rotate(-6 580 504)"/>
+      <rect x="540" y="482" width="92" height="15" rx="7" fill="#4c2c14" transform="rotate(8 586 490)"/>
+      <circle cx="534" cy="502" r="8" fill="#8a653c"/><circle cx="626" cy="486" r="7" fill="#8a653c"/></g>
+      <g style="transform-box:fill-box">
+        <path class="flame" d="M585 512 C548 470 556 428 578 396 C584 428 596 438 592 470 C610 440 604 414 598 392 C632 436 626 486 585 512Z" fill="#f07a26" opacity=".92"/>
+        <path class="flame flame2" d="M585 510 C562 478 566 448 582 424 C588 448 598 454 594 476 C606 456 602 436 598 422 C618 456 614 492 585 510Z" fill="#ffb35c"/>
+        <path class="flame flame3" d="M586 508 C572 486 576 464 586 448 C594 466 600 478 596 494 C592 504 590 506 586 508Z" fill="#ffe9a8"/>
+      </g>
+      <g fill="#ffd98a"><circle class="dust" cx="560" cy="430" r="2.2"/><circle class="dust" cx="606" cy="452" r="1.8" style="animation-delay:-3s"/>
+      <circle class="dust" cx="586" cy="410" r="1.6" style="animation-delay:-6s"/></g>
+      <rect x="492" y="520" width="186" height="10" fill="#3c362c"/>
+      <!-- fire tools + log basket -->
+      <path d="M688 526 L700 428 M700 428 q10-4 12 8" stroke="#1c2129" stroke-width="5" fill="none"/>
+      <path d="M442 526 l8-44 h52 l8 44Z" fill="#6b4a2c"/><path d="M448 500 h56 M452 514 h48" stroke="#3a2614" stroke-width="4"/>
+      <rect x="458" y="462" width="12" height="34" rx="5" fill="#4c2c14" transform="rotate(-14 464 479)"/>
+      <rect x="480" y="458" width="12" height="38" rx="5" fill="#5d3a1e" transform="rotate(10 486 477)"/>
+    </g>
+
+    <!-- ===== grandfather clock (stopped 11:47) ===== -->
+    <g>
+      <ellipse cx="764" cy="530" rx="56" ry="11" fill="#000" opacity=".5" filter="url(#soft2)"/>
+      <rect x="726" y="128" width="76" height="398" rx="8" fill="url(#woodD)"/>
+      <path d="M720 134 Q764 96 808 134 L808 150 L720 150Z" fill="url(#woodG)"/>
+      <circle cx="764" cy="112" r="9" fill="url(#brassG)"/>
+      <rect x="726" y="128" width="76" height="398" rx="8" fill="none" stroke="#1d1106" stroke-width="3"/>
+      <circle cx="764" cy="196" r="42" fill="url(#brassG)"/>
+      <circle cx="764" cy="196" r="36" fill="#f2e6c8"/>
+      <circle cx="764" cy="196" r="36" fill="none" stroke="#8a6a2e" stroke-width="2"/>
+      <g id="clockTicks" stroke="#4a3418" stroke-width="2.4"></g>
+      <g font-family="Georgia,serif" font-size="12" fill="#4a3418" text-anchor="middle">
+        <text x="764" y="173">XII</text><text x="793" y="200">III</text><text x="764" y="228">VI</text><text x="735" y="200">IX</text></g>
+      <!-- hands: 11:47 -->
+      <line x1="764" y1="196" x2="751" y2="176" stroke="#241708" stroke-width="5" stroke-linecap="round"/>
+      <line x1="764" y1="196" x2="738" y2="186" stroke="#241708" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="764" cy="196" r="4.6" fill="url(#brassG)" stroke="#5e4212"/>
+      <rect x="740" y="252" width="48" height="196" rx="22" fill="#9fc4d8" opacity=".13"/>
+      <rect x="740" y="252" width="48" height="196" rx="22" fill="none" stroke="#54381f" stroke-width="5"/>
+      <g transform="rotate(2.5 764 262)"><line x1="764" y1="262" x2="764" y2="404" stroke="url(#brassG)" stroke-width="4"/>
+      <circle cx="764" cy="414" r="15" fill="url(#brassG)" stroke="#7d5c24" stroke-width="2"/></g>
+      <path d="M748 440 L758 300 L766 300 L756 440Z" fill="#fff" opacity=".06"/>
+      <rect x="718" y="500" width="92" height="28" rx="5" fill="url(#woodG)"/>
+      <rect x="735" y="462" width="58" height="15" rx="3" fill="url(#brassG)"/>
+      <text x="764" y="473.5" text-anchor="middle" font-size="8.6" letter-spacing=".6" fill="#3a2a10" font-family="Georgia,serif">EST · 1897</text>
+    </g>
+
+    <!-- ===== safe ===== -->
+    <g>
+      <ellipse cx="878" cy="532" rx="82" ry="13" fill="#000" opacity=".55" filter="url(#soft2)"/>
+      <rect x="812" y="512" width="132" height="18" rx="4" fill="url(#woodD)"/>
+      <rect x="818" y="362" width="120" height="154" rx="12" fill="url(#steelG)"/>
+      <rect x="818" y="362" width="120" height="154" rx="12" fill="none" stroke="#5b6a78" stroke-width="3"/>
+      <rect x="830" y="374" width="96" height="130" rx="9" fill="none" stroke="#0e141c" stroke-width="3"/>
+      <rect x="830" y="374" width="96" height="130" rx="9" fill="none" stroke="#6d7b89" stroke-width="1.4" opacity=".7"/>
+      <text x="878" y="394" text-anchor="middle" font-size="10" letter-spacing="3" fill="#c8d4df" font-family="Georgia,serif">ARGENT</text>
+      <g id="safeWheel" style="transform-origin:856px 446px">
+        <circle cx="856" cy="446" r="27" fill="none" stroke="#8b98a6" stroke-width="7"/>
+        <path d="M856 422 v48 M832 446 h48" stroke="#8b98a6" stroke-width="6"/>
+        <circle cx="856" cy="446" r="9" fill="url(#brassG)"/>
+      </g>
+      <!-- keypad -->
+      <rect x="892" y="406" width="34" height="66" rx="5" fill="#10161f" stroke="#4a5866" stroke-width="2"/>
+      <rect x="897" y="411" width="24" height="11" rx="2" fill="#0d2a16"/>
+      <circle id="safeLed" cx="909" cy="416.5" r="3" fill="#e05a4a"/>
+      <g id="miniKeys" fill="#39434e" stroke="#5b6a78"></g>
+      <g fill="#d8e2ec"><circle cx="830" cy="374" r="4"/><circle cx="926" cy="374" r="4"/>
+      <circle cx="830" cy="504" r="4"/><circle cx="926" cy="504" r="4"/></g>
+      <path d="M826 370 L900 370 L850 510 L826 510Z" fill="#fff" opacity=".05"/>
+      <!-- books + globe beside safe -->
+      <g><rect x="940" y="492" width="40" height="11" fill="#5e2430"/><rect x="944" y="480" width="34" height="11" fill="#274156"/>
+      <rect x="948" y="468" width="28" height="11" fill="#6b5a24"/></g>
+    </g>
+
+    <!-- ===== door with three locks ===== -->
+    <g>
+      <ellipse cx="1032" cy="530" rx="84" ry="13" fill="#000" opacity=".5" filter="url(#soft2)"/>
+      <rect x="956" y="104" width="152" height="424" fill="#1d1106"/>
+      <path d="M948 110 L1032 76 L1116 110 L1116 126 L948 126Z" fill="url(#woodG)"/>
+      <g id="doorSlab">
+        <rect x="968" y="118" width="128" height="410" fill="url(#woodG)"/>
+        <g id="doorGrain" stroke="#3a2614" stroke-opacity=".5" stroke-width="2"></g>
+        <g fill="none" stroke="#2c1c0e" stroke-width="4">
+          <rect x="984" y="138" width="96" height="104" rx="6"/><rect x="984" y="262" width="96" height="104" rx="6"/>
+          <rect x="984" y="386" width="96" height="112" rx="6"/></g>
+        <g fill="none" stroke="#8a653c" stroke-width="2" opacity=".8">
+          <rect x="990" y="144" width="84" height="92" rx="5"/><rect x="990" y="268" width="84" height="92" rx="5"/>
+          <rect x="990" y="392" width="84" height="100" rx="5"/></g>
+        <rect x="968" y="118" width="128" height="410" fill="none" stroke="#241708" stroke-width="4"/>
+      </g>
+      <g id="doorLight" opacity="0"><rect x="1096" y="118" width="7" height="410" fill="#ffe9b0"/>
+        <polygon points="1103,130 1180,200 1180,500 1103,520" fill="#ffe9b0" opacity=".22" filter="url(#soft)"/></g>
+      <!-- three locks on the left stile -->
+      <g id="lockIcons"></g>
+      <g><circle cx="1070" cy="330" r="14" fill="url(#brassG)" stroke="#5e4212" stroke-width="2"/>
+      <rect x="1066" y="323" width="38" height="12" rx="6" fill="url(#brassG)" stroke="#5e4212" stroke-width="1.6"/>
+      <circle cx="1070" cy="330" r="4.6" fill="#5e4212"/></g>
+      <rect x="1002" y="128" width="60" height="17" rx="3" fill="url(#brassG)"/>
+      <text x="1032" y="140.5" text-anchor="middle" font-size="10.5" letter-spacing="2.5" fill="#3a2a10" font-family="Georgia,serif">STUDY</text>
+    </g>
+
+    <!-- wall sconces -->
+    <g><ellipse cx="818" cy="196" rx="52" ry="62" fill="url(#lampGlow)" opacity=".65"/>
+    <path d="M818 232 v-30 M804 202 h28" stroke="url(#brassG)" stroke-width="4"/>
+    <path d="M802 202 L810 176 h16 l8 26Z" fill="#f3d894" opacity=".92"/></g>
+    <!-- small framed prints on right wall -->
+    <g transform="skewY(4)"><rect x="1140" y="150" width="86" height="110" fill="#241708" stroke="url(#brassG)" stroke-width="4"/>
+    <rect x="1150" y="160" width="66" height="90" fill="#1b2f52"/><circle cx="1196" cy="184" r="11" fill="#f6ecd0"/><circle cx="1166" cy="178" r="1.8" fill="#fff3cf"/><circle cx="1180" cy="196" r="1.5" fill="#fff3cf"/><path d="M1150 250 L1150 224 Q1172 208 1192 220 Q1206 212 1216 222 L1216 250Z" fill="#12202c"/><rect x="1174" y="226" width="7" height="9" fill="#ffd98a"/></g>
+
+    <!-- ===== rug ===== -->
+    <g>
+      <polygon points="430,592 952,592 1064,706 318,706" fill="url(#rugG)"/>
+      <g clip-path="url(#rugClip)">
+        <polygon points="452,602 930,602 1028,700 354,700" fill="none" stroke="#d8b36a" stroke-width="3" opacity=".75"/>
+        <polygon points="478,612 904,612 986,694 396,694" fill="none" stroke="#e8d5a8" stroke-width="2" opacity=".5"/>
+        <g id="rugPattern" fill="none" stroke="#e8c98a" stroke-opacity=".4" stroke-width="2"></g>
+        <ellipse cx="691" cy="650" rx="150" ry="34" fill="none" stroke="#d8b36a" stroke-width="3" opacity=".8"/>
+        <ellipse cx="691" cy="650" rx="96" ry="21" fill="none" stroke="#e8d5a8" stroke-width="2" opacity=".65"/>
+        <path d="M691 622 l26 28 -26 28 -26-28Z" fill="none" stroke="#d8b36a" stroke-width="2.6" opacity=".85"/>
+        <ellipse cx="691" cy="650" rx="300" ry="52" fill="#ffb35c" opacity=".08" filter="url(#soft)"/>
+      </g>
+      <polygon points="430,592 952,592 1064,706 318,706" fill="none" stroke="#2c0f14" stroke-width="4"/>
+    </g>
+
+    <!-- sleeping cat on the rug -->
+    <g opacity=".96">
+      <ellipse cx="858" cy="664" rx="52" ry="13" fill="#000" opacity=".4" filter="url(#soft2)"/>
+      <path d="M812 660 q6-26 46-26 q42 0 48 22 q3 14-16 16 l-62 0 q-18-2-16-12Z" fill="#2b2f38"/>
+      <circle cx="902" cy="648" r="17" fill="#343945"/>
+      <path d="M890 636 l-3-13 12 7 M906 634 l4-12 9 10" fill="#343945"/>
+      <path d="M894 648 q4 3 8 0 M908 648 q4 3 8 0" stroke="#14181f" stroke-width="2" fill="none"/>
+      <path d="M812 658 q-24 4-30-12" stroke="#2b2f38" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M836 640 q20-6 40 0 M832 652 q24-6 48 0" stroke="#454c5c" stroke-width="3" fill="none" opacity=".7"/>
+    </g>
+
+    <!-- ===== armchair + side table ===== -->
+    <g>
+      <ellipse cx="138" cy="652" rx="104" ry="15" fill="#000" opacity=".55" filter="url(#soft2)"/>
+      <path d="M62 650 L62 520 Q62 452 138 452 Q214 452 214 520 L214 650 L186 650 L186 566 L90 566 L90 650Z" fill="url(#velvetG)"/>
+      <path d="M84 560 L84 516 Q84 472 138 472 Q192 472 192 516 L192 560Z" fill="#1d4a3a"/>
+      <g fill="#123528"><circle cx="112" cy="502" r="4"/><circle cx="138" cy="494" r="4"/><circle cx="164" cy="502" r="4"/>
+      <circle cx="112" cy="530" r="4"/><circle cx="138" cy="524" r="4"/><circle cx="164" cy="530" r="4"/></g>
+      <rect x="88" y="556" width="100" height="34" rx="13" fill="#35755c"/>
+      <path d="M52 650 L52 556 Q52 528 80 530 Q98 532 96 560 L94 650Z" fill="#265c47"/>
+      <path d="M224 650 L224 556 Q224 528 196 530 Q178 532 180 560 L182 650Z" fill="#265c47"/>
+      <path d="M52 556 Q52 528 80 530 M224 556 Q224 528 196 530" stroke="#4c9a7c" stroke-width="4" fill="none"/>
+      <rect x="116" y="516" width="46" height="40" rx="9" fill="#7c2d35" transform="rotate(-7 139 536)"/>
+      <rect x="121" y="521" width="36" height="30" rx="7" fill="none" stroke="#d8b36a" stroke-width="2.2" opacity=".85" transform="rotate(-7 139 536)"/><circle cx="139" cy="536" r="3.6" fill="#d8b36a"/>
+      <path d="M70 650 l-6 22 M206 650 l6 22" stroke="#241708" stroke-width="8"/>
+      <!-- side table, teacup, open book -->
+      <ellipse cx="272" cy="660" rx="46" ry="9" fill="#000" opacity=".5" filter="url(#soft2)"/>
+      <ellipse cx="272" cy="566" rx="48" ry="12" fill="url(#woodG)"/>
+      <path d="M272 578 v74 M240 652 q32-12 64 0" stroke="#3a2614" stroke-width="7" fill="none"/>
+      <path d="M238 558 q17-9 34 0 q17-9 34 0 l0 12 q-17-8-34 0 q-17-8-34 0Z" fill="#f2e6c8"/>
+      <path d="M272 550 v20" stroke="#c9b183" stroke-width="2"/>
+      <path d="M292 548 h20 l-3 12 h-14Z" fill="#e8eef2"/><path d="M312 551 q10 2 0 8" stroke="#e8eef2" stroke-width="3" fill="none"/>
+      <path d="M298 542 q3-6 0-11 M306 542 q3-6 0-11" stroke="#cfe4ff" stroke-width="2.2" fill="none" opacity=".65"/>
+    </g>
+
+    <!-- ===== desk with lamp + drawer (foreground) ===== -->
+    <g>
+      <ellipse cx="452" cy="664" rx="212" ry="18" fill="#000" opacity=".6" filter="url(#soft2)"/>
+      <ellipse class="glowPulse" cx="372" cy="478" rx="190" ry="130" fill="url(#lampGlow)"/>
+      <!-- chair back behind desk -->
+      <path d="M470 560 L470 478 Q470 448 512 448 Q554 448 554 478 L554 560Z" fill="#3a2413"/>
+      <path d="M484 552 L484 486 Q484 462 512 462 Q540 462 540 486 L540 552Z" fill="#54381f"/>
+      <!-- desk body -->
+      <polygon points="262,556 642,556 676,592 228,592" fill="#7a5636"/>
+      <polygon points="262,556 642,556 676,592 228,592" fill="none" stroke="#2c1c0e" stroke-width="3"/>
+      <path d="M300 566 L610 566 M330 578 L640 578" stroke="#54381f" stroke-width="2.4" opacity=".7"/>
+      <rect x="252" y="592" width="400" height="66" fill="url(#woodG)"/>
+      <rect x="252" y="592" width="400" height="66" fill="none" stroke="#241708" stroke-width="3"/>
+      <!-- drawer (hotspot) -->
+      <g id="drawerFront">
+        <rect x="392" y="602" width="190" height="46" rx="5" fill="#654627" stroke="#2c1c0e" stroke-width="3"/>
+        <rect x="402" y="609" width="170" height="32" rx="4" fill="none" stroke="#8a653c" stroke-width="2"/>
+        <path d="M462 618 h50 M462 618 q25 16 50 0" stroke="url(#brassG)" stroke-width="5" fill="none"/>
+        <circle cx="462" cy="618" r="5" fill="url(#brassG)"/><circle cx="512" cy="618" r="5" fill="url(#brassG)"/>
+        <circle cx="487" cy="610" r="4" fill="#241708"/>
+      </g>
+      <rect x="272" y="604" width="96" height="42" rx="5" fill="#5d3f22" stroke="#2c1c0e" stroke-width="3"/>
+      <circle cx="320" cy="625" r="6" fill="url(#brassG)"/>
+      <rect x="602" y="604" width="34" height="42" rx="5" fill="#5d3f22" stroke="#2c1c0e" stroke-width="3"/>
+      <path d="M266 658 l-8 26 M638 658 l8 26" stroke="#241708" stroke-width="10"/>
+      <!-- banker's lamp -->
+      <ellipse cx="352" cy="556" rx="30" ry="7" fill="#1d2b22"/>
+      <path d="M352 556 q-6-46 12-70" stroke="#c9a254" stroke-width="7" fill="none"/><circle cx="364" cy="488" r="7" fill="url(#brassG)"/>
+      <path d="M326 494 Q368 450 412 488 Q416 508 396 513 L340 513 Q320 510 326 494Z" fill="#237a52"/><path d="M340 486 Q368 460 398 484" stroke="#57c48d" stroke-width="5" fill="none" opacity=".8"/>
+      <path d="M322 492 Q366 452 414 486" fill="none" stroke="#3fae7c" stroke-width="4"/>
+      <ellipse cx="368" cy="514" rx="42" ry="9" fill="#ffe9a8"/>
+      <polygon points="336,516 402,516 448,592 300,592" fill="#ffdf9a" opacity=".16" filter="url(#soft)"/>
+      <!-- papers, ink, quill, books, magnifier -->
+      <g transform="rotate(-4 500 572)"><rect x="452" y="556" width="96" height="34" rx="3" fill="#f2e6c8"/>
+      <path d="M462 566 h76 M462 574 h64 M462 582 h70" stroke="#9a8256" stroke-width="2.2"/></g>
+      <rect x="566" y="560" width="20" height="24" rx="3" fill="#141c26"/><rect x="570" y="553" width="12" height="9" fill="url(#brassG)"/>
+      <path d="M578 556 q26-30 44-34 q-6 24-30 38Z" fill="#eef2f4" opacity=".92"/>
+      <g><rect x="596" y="578" width="52" height="12" fill="#5e2430"/><rect x="600" y="566" width="46" height="12" fill="#274156"/>
+      <rect x="606" y="554" width="36" height="12" fill="#6b5a24"/></g>
+      <circle cx="440" cy="580" r="13" fill="#cfe4ff" opacity=".28" stroke="url(#brassG)" stroke-width="4"/>
+      <path d="M450 590 l16 12" stroke="#5e4212" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <!-- plant right foreground -->
+    <g>
+      <ellipse cx="1196" cy="664" rx="66" ry="13" fill="#000" opacity=".55" filter="url(#soft2)"/>
+      <path d="M1164 664 L1174 592 h52 l10 72Z" fill="#6e3a2a"/>
+      <path d="M1170 616 h60 M1174 640 h52" stroke="#4c261a" stroke-width="4"/>
+      <g stroke="#245c3e" stroke-width="5.5" fill="none" stroke-linecap="round">
+        <path d="M1200 596 q-38-52-74-58"/><path d="M1200 596 q-16-72-48-96"/><path d="M1200 596 q4-80-16-118"/>
+        <path d="M1200 596 q28-66 62-84"/><path d="M1200 596 q44-40 72-38"/></g>
+      <g fill="#276647">
+        <ellipse cx="1124" cy="534" rx="22" ry="10" transform="rotate(-32 1124 534)"/>
+        <ellipse cx="1150" cy="496" rx="24" ry="11" transform="rotate(-52 1150 496)"/>
+        <ellipse cx="1182" cy="472" rx="24" ry="11" transform="rotate(-78 1182 472)"/>
+        <ellipse cx="1264" cy="508" rx="23" ry="11" transform="rotate(-38 1264 508)"/>
+        <ellipse cx="1274" cy="556" rx="21" ry="10" transform="rotate(-12 1274 556)"/><ellipse cx="1168" cy="520" rx="17" ry="8" fill="#3f8a5f" transform="rotate(-40 1168 520)"/><ellipse cx="1226" cy="486" rx="18" ry="9" fill="#3f8a5f" transform="rotate(-58 1226 486)"/><ellipse cx="1248" cy="540" rx="16" ry="8" fill="#357a55" transform="rotate(-24 1248 540)"/></g>
+    </g>
+
+    <g id="dustMotes" fill="#ffe9b0"></g>
+  </svg>
+  <div class="vignette"></div><div class="grain"></div>
+
+  <!-- hotspots injected by JS -->
+  <div id="hotspots"></div>
+
+  <!-- HUD -->
+  <header id="hud">
+    <div class="brand"><div class="moon"></div><div><b>THE SILENT HOUR</b><small>ESCAPE ROOM</small></div></div>
+    <div id="objective"><div class="pill"><span class="dot"></span><span id="objText">Find a way out of the study</span>
+      <span id="steps"></span></div></div>
+    <div id="timer" title="Elapsed time">00:00</div>
+    <button class="hbtn" id="btnHint" title="Hint (H)" aria-label="Hint">?</button>
+    <button class="hbtn" id="btnSound" title="Sound on/off (M)" aria-label="Toggle sound">♪</button>
+    <button class="hbtn" id="btnPause" title="Pause (P / Esc)" aria-label="Pause">❚❚</button>
+    <button class="hbtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- inventory -->
+  <nav id="inventory" aria-label="Inventory"><div class="lab">INVENTORY</div><div id="slots" style="display:flex;gap:8px"></div></nav>
+
+  <!-- title -->
+  <section class="overlay" id="titleOv">
+    <div id="titleBox">
+      <div class="kicker">An escape room in one room</div>
+      <h1>THE SILENT<br>HOUR</h1>
+      <div class="rule"></div>
+      <p>The study door has locked itself behind you — three locks, no key in sight.
+         Somewhere among the books, the firelight and the stopped clock is everything
+         you need. Search the room, follow the clues, and be out before the house wakes.</p>
+      <div class="controls">
+        <span><b>Click</b> objects to search</span><span><b>Tab / ← →</b> + <b>Enter</b> keyboard play</span>
+        <span><b>H</b> hint</span><span><b>P</b> pause</span><span><b>R</b> restart</span><span><b>M</b> sound</span>
+      </div>
+      <button class="btn" id="btnBegin">Begin the escape →</button>
+      <div class="locksLine"><span>🔒 Three locks</span><span>🗝 Two hidden keys</span><span>🕰 One stopped clock</span></div>
+    </div>
+  </section>
+
+  <!-- generic inspect / puzzle modal -->
+  <section class="overlay" id="modalOv" aria-modal="true" role="dialog">
+    <div class="card" id="modalCard"></div>
+  </section>
+
+  <!-- pause -->
+  <section class="overlay" id="pauseOv">
+    <div class="card" style="width:min(520px,92%);text-align:center">
+      <h2>PAUSED</h2><div class="sub">The house holds its breath</div>
+      <p id="pauseObj">Find a way out of the study.</p>
+      <div class="row">
+        <button class="btn" id="btnResume">Resume</button>
+        <button class="btn ghost" id="btnHelp">How to play</button>
+        <button class="btn ghost" id="btnRestart2">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- help -->
+  <section class="overlay" id="helpOv">
+    <div class="card" style="width:min(620px,92%)">
+      <button class="closeX" data-close="helpOv" aria-label="Close">✕</button>
+      <h2>HOW TO PLAY</h2><div class="sub">Search · deduce · escape</div>
+      <p>Click anything that catches your eye — drawers, cabinets, the painting, the clock,
+         the safe, the door. What you find goes into your inventory at the bottom; click an
+         item to select it, then click where it belongs (or simply click the lock — the right
+         key will be tried for you). Clues are hidden in plain sight: read them closely.</p>
+      <div class="helpGrid">
+        <b>Mouse</b><span>Search objects, use inventory, press the keypad</span>
+        <b>← → / Tab</b><span>Move between objects, <b>Enter</b> to examine</span>
+        <b>0–9</b><span>Type the safe code when the keypad is open</span>
+        <b>H</b><span>Hint (each hint costs a little score)</span>
+        <b>P / Esc</b><span>Pause · close a close-up</span>
+        <b>R</b><span>Restart the room</span>
+        <b>M</b><span>Sound on / off</span>
+      </div>
+      <div class="row"><button class="btn" data-close="helpOv">Back to the room</button></div>
+    </div>
+  </section>
+
+  <!-- win -->
+  <section class="overlay" id="winOv">
+    <div class="card" style="width:min(640px,92%);text-align:center">
+      <div style="font-size:52px">🌅</div>
+      <h2>YOU ESCAPED</h2><div class="sub">The silent hour is over</div>
+      <div class="stars" id="winStars">★★★</div>
+      <p>The third lock sighs open. Cool dawn air, wet grass, and the whole
+         sleeping house behind you — none the wiser.</p>
+      <div class="statGrid">
+        <div><b id="winTime">00:00</b><span>Time</span></div>
+        <div><b id="winHints">0</b><span>Hints</span></div>
+        <div><b id="winScore">0</b><span>Score</span></div>
+      </div>
+      <div class="row"><button class="btn" id="btnAgain">Play again</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS=document.querySelector('#room').namespaceURI;
+function el(name,attrs,parent){const n=document.createElementNS(NS,name);
+  for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+let seed=1897; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ================= procedural room dressing ================= */
+(function dress(){
+  // parquet perspective lines
+  const p=$('#parquet');
+  for(let i=0;i<=26;i++){const x=168+i*(944/26);
+    el('line',{x1:x,y1:522,x2:x+(x-640)*0.62,y2:720},p);}
+  [538,560,588,622,664].forEach(y=>el('line',{x1:0,y1:y+ (y-522)*0.0,x2:1280,y2:y},p));
+  // wainscot panels
+  const w=$('#wainscot');
+  for(let i=0;i<8;i++)el('rect',{x:186+i*118,y:466,width:96,height:34,rx:4},w);
+  // window + painting stars
+  const ws=$('#winStars');
+  for(let i=0;i<42;i++)el('circle',{cx:52+rnd()*104,cy:118+rnd()*210,r:(0.7+rnd()*1.5).toFixed(1),opacity:(0.35+rnd()*0.65).toFixed(2)},ws);
+  const ps=$('#paintStars');
+  for(let i=0;i<30;i++)el('circle',{cx:492+rnd()*186,cy:124+rnd()*86,r:(0.7+rnd()*1.4).toFixed(1),opacity:(0.3+rnd()*0.7).toFixed(2)},ps);
+  // four bright stars in the painting (the clue, in plain sight)
+  [[516,142],[552,132],[596,146],[648,128]].forEach(([x,y])=>{
+    el('path',{d:`M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z`,
+      fill:'#fff3cf',opacity:.95},ps);});
+  // books on three shelves
+  const shelf=$('#shelfBooks'),cols=['#6e2b33','#274156','#2e5a44','#6b5a24','#4a2e5a','#7a4a1e','#33465e','#5e2430','#1f4a4a','#8a5a2b'];
+  [140,216,292].forEach(top=>{
+    let x=224;
+    while(x<404){
+      if(rnd()<0.12){ // leaning gap with a small vase / stack
+        el('rect',{x:x,y:top+52,width:30,height:9,fill:pick(cols)},shelf);
+        el('rect',{x:x+3,y:top+42,width:25,height:9,fill:pick(cols)},shelf);
+        x+=38;continue;}
+      const bw=9+rnd()*9,bh=52+rnd()*18,by=top+70-bh;
+      el('rect',{x:x.toFixed(1),y:by.toFixed(1),width:bw.toFixed(1),height:bh.toFixed(1),rx:2,fill:pick(cols)},shelf);
+      el('rect',{x:(x+1.5).toFixed(1),y:(by+6).toFixed(1),width:(bw-3).toFixed(1),height:2.4,fill:'#d8b36a',opacity:.75},shelf);
+      el('rect',{x:(x+1.5).toFixed(1),y:(by+bh-11).toFixed(1),width:(bw-3).toFixed(1),height:2.4,fill:'#d8b36a',opacity:.55},shelf);
+      x+=bw+1.6;
+    }});
+  // clock ticks
+  const ct=$('#clockTicks');
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?30:27;
+    el('line',{x1:764+Math.sin(a)*r1,y1:196-Math.cos(a)*r1,x2:764+Math.sin(a)*34,y2:196-Math.cos(a)*34,
+      'stroke-width':i%3?1.6:3},ct);}
+  // mini keypad keys on the room safe
+  const mk=$('#miniKeys');
+  for(let r=0;r<4;r++)for(let c=0;c<3;c++)
+    el('rect',{x:897+c*10,y:427+r*11,width:8,height:8.6,rx:2},mk);
+  // door grain
+  const dg=$('#doorGrain');
+  for(let i=0;i<9;i++){const x=978+i*13+rnd()*5;
+    el('path',{d:`M${x} 122 q${(rnd()*8-4).toFixed(1)} 200 0 402`,fill:'none'},dg);}
+  // rug diamonds
+  const rp=$('#rugPattern');
+  for(let i=0;i<7;i++){const x=470+i*74;
+    el('path',{d:`M${x} 628 l17 17 -17 17 -17-17Z`},rp);}
+  // dust motes in the moon shaft + lamplight
+  const dm=$('#dustMotes');
+  for(let i=0;i<26;i++){const c=el('circle',{cx:(90+rnd()*560).toFixed(0),cy:(150+rnd()*420).toFixed(0),
+    r:(1+rnd()*1.8).toFixed(1),opacity:(0.12+rnd()*0.4).toFixed(2),class:'dust'},dm);
+    c.style.animationDelay=(-rnd()*9)+'s';c.style.animationDuration=(7+rnd()*7)+'s';}
+})();
+
+/* ================= icons ================= */
+const ICON={
+ brassKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#e9c877" stroke-width="5" stroke-linecap="round">
+   <circle cx="20" cy="20" r="11"/><path d="M28 28 L52 52 M44 44 l8-3 M38 38 l7-3"/></g>
+   <circle cx="20" cy="20" r="11" fill="none" stroke="#8a6a2e" stroke-width="2"/></svg>`,
+ ironKey:`<svg viewBox="0 0 64 64"><g fill="none" stroke="#c7d2dd" stroke-width="5.5" stroke-linecap="round">
+   <path d="M14 14 h14 v14 h-14Z"/><path d="M26 26 L52 52 M45 45 l9-2 M38 38 l8-2"/></g></svg>`,
+ note:`<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="34" rx="3" fill="#f2e3c2" stroke="#b08a42" stroke-width="2.5"/>
+   <path d="M12 19 L32 36 L52 19" fill="none" stroke="#b08a42" stroke-width="2.5"/>
+   <circle cx="32" cy="40" r="7" fill="#8c2731"/><text x="32" y="45" text-anchor="middle" font-size="11" fill="#f3c9a0" font-family="Georgia">S</text></svg>`,
+ lock:open=>`<svg viewBox="0 0 64 64"><path d="M20 30 v-8 a12 12 0 0 1 24 0 ${open?'':'v8'}" fill="none"
+   stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="6" stroke-linecap="round" ${open?'transform="rotate(-24 44 30)"':''}/>
+   <rect x="14" y="30" width="36" height="27" rx="6" fill="${open?'#2e5a3a':'#6b5322'}" stroke="${open?'#9fe8b0':'#e9c877'}" stroke-width="2.5"/>
+   <circle cx="32" cy="41" r="4.5" fill="#14100a"/><rect x="30.4" y="41" width="3.2" height="8" fill="#14100a"/></svg>`
+};
+function renderLocks(){
+  const g=$('#lockIcons');g.innerHTML='';
+  [196,318,440].forEach((y,i)=>{
+    const open=state.locks[i];
+    const grp=el('g',{transform:`translate(962 ${y-24}) scale(0.78)`},g);
+    grp.innerHTML=ICON.lock(open).replace(/<\/?svg[^>]*>/g,'');
+    el('rect',{x:0,y:0,width:64,height:64,fill:'transparent'},grp);
+  });
+  $('#doorLight').setAttribute('opacity',state.locks.every(Boolean)?1:0);
+  const led=$('#safeLed'); if(led)led.setAttribute('fill',state.safeOpen?'#7fe89a':'#e05a4a');
+}
+
+/* ================= state ================= */
+const CODE='1147';
+function fresh(){return{started:false,paused:false,won:false,frozen:false,elapsed:0,hints:0,
+  inv:[],sel:null,drawerOpen:false,brassTaken:false,cabinetOpen:false,noteTaken:false,noteRead:false,
+  paintSeen:false,clockSeen:false,safeOpen:false,ironTaken:false,locks:[false,false,false],code:'',muted:false};}
+let state=fresh();
+const ITEMS={brassKey:{name:'Brass key',icon:ICON.brassKey},
+             note:{name:'Sealed note',icon:ICON.note},
+             ironKey:{name:'Iron key',icon:ICON.ironKey}};
+const has=id=>state.inv.includes(id);
+function objective(){
+  if(state.locks.every(Boolean))return{t:'Step through the door — you are free',n:6};
+  if(has('ironKey'))return{t:'Unlock the door\u2019s three locks with the iron key',n:5};
+  if(state.safeOpen)return{t:'Take the iron key from the safe',n:4};
+  if(state.noteRead)return{t:'Crack the safe — the clue is hidden in plain sight',n:3};
+  if(state.cabinetOpen)return{t:'Take and read what the cabinet was hiding',n:2};
+  if(has('brassKey'))return{t:'Unlock the glass cabinet under the bookshelf',n:1};
+  return{t:'Search the study — the desk looks promising',n:0};
+}
+function renderObjective(){
+  const o=objective();$('#objText').textContent=o.t;
+  $('#steps').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<o.n?'done':''}"></i>`).join('');
+  $('#pauseObj').textContent=o.t;
+}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function renderTimer(){$('#timer').textContent=fmt(state.elapsed);}
+let toastT=null;
+function toast(html,ms=3400){const t=$('#toast');t.innerHTML=html;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
+
+/* ================= audio (synthesised, offline) ================= */
+let AC=null,ambientGain=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,dur=0.15,type='sine',vol=0.12,slideTo=null,delay=0){
+  if(state.muted||!audio())return;const t=AC.currentTime+delay;
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+0.05);}
+function noiseBurst(dur=0.12,vol=0.14,freq=900,delay=0){
+  if(state.muted||!audio())return;const t=AC.currentTime+delay;
+  const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+  const g=AC.createGain();g.gain.value=vol;
+  src.connect(f).connect(g).connect(AC.destination);src.start(t);}
+const SFX={
+  click:()=>tone(660,.06,'triangle',.05),
+  paper:()=>noiseBurst(.22,.07,2400),
+  jingle:()=>{[1568,2093,2637].forEach((f,i)=>tone(f,.22,'sine',.07,null,i*.07));},
+  unlock:()=>{noiseBurst(.1,.16,700);tone(196,.18,'square',.06,98,.02);tone(880,.12,'triangle',.06,null,.1);},
+  rattle:()=>{[0,.09,.18].forEach(d=>noiseBurst(.05,.1,1600,d));},
+  beep:()=>tone(1180,.07,'square',.045),
+  error:()=>{tone(220,.22,'sawtooth',.07,185);tone(185,.26,'sawtooth',.07,150,.12);},
+  safeOpen:()=>{[392,523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.09,null,i*.1));noiseBurst(.3,.08,500,.1);},
+  creak:()=>tone(140,.9,'sawtooth',.05,320),
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.55,'triangle',.1,null,i*.13));}
+};
+function startAmbient(){
+  if(!audio()||ambientGain)return;
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.03*w)/1.03;d[i]=last*2.6;}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+  ambientGain=AC.createGain();ambientGain.gain.value=state.muted?0:0.028;
+  src.connect(f).connect(ambientGain).connect(AC.destination);src.start();
+  setInterval(()=>{if(state.started&&!state.paused&&!state.muted&&Math.random()<0.55)
+    noiseBurst(.03,.018,2800);},700);
+}
+
+/* ================= inventory ================= */
+function renderInv(popId=null){
+  const box=$('#slots');box.innerHTML='';
+  for(let i=0;i<5;i++){
+    const id=state.inv[i],d=document.createElement('div');
+    if(id){d.className='slot item'+(state.sel===id?' sel':'')+(id===popId?' pop':'');
+      d.innerHTML=ITEMS[id].icon+`<span>${ITEMS[id].name}</span>`;
+      d.title=ITEMS[id].name;d.setAttribute('role','button');d.tabIndex=0;
+      d.onclick=()=>clickItem(id);
+      d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickItem(id);}};
+    }else{d.className='slot empty';d.innerHTML='<span style="opacity:.55">·</span>';}
+    box.appendChild(d);
+  }
+}
+function give(id){if(!has(id))state.inv.push(id);renderInv(id);renderObjective();}
+function clickItem(id){
+  audio();SFX.click();
+  if(id==='note'){openNote();return;}
+  state.sel=state.sel===id?null:id;renderInv();
+  toast(state.sel?`<b>${ITEMS[id].name}</b> selected — now click the lock it belongs to.`
+                 :`${ITEMS[id].name} put away.`,2200);
+}
+
+/* ================= hotspots ================= */
+const HOTSPOTS=[
+ {id:'window', x:2.2,y:13, w:11.5,h:45,label:'Moonlit window'},
+ {id:'books',  x:16.2,y:16.5,w:17.6,h:36,label:'Bookshelf'},
+ {id:'cabinet',x:16.6,y:53, w:16.2,h:17.5,label:'Glass cabinet'},
+ {id:'painting',x:35.6,y:13.5,w:19.4,h:25,label:'Painting — “The Silent Hour”'},
+ {id:'fireplace',x:35.4,y:42.5,w:19.6,h:31,label:'Fireplace'},
+ {id:'clock',  x:55.8,y:13.5,w:8,  h:60,label:'Grandfather clock'},
+ {id:'safe',   x:63,  y:49, w:11.4,h:25,label:'Steel safe'},
+ {id:'door',   x:74.2,y:12.5,w:13, h:61,label:'Door — three locks'},
+ {id:'armchair',x:3,  y:61, w:15, h:30,label:'Armchair'},
+ {id:'desk',   x:18.5,y:73, w:34, h:19,label:'Desk & drawer'},
+ {id:'rug',    x:57,  y:84, w:25, h:13,label:'Rug & sleeping cat'},
+ {id:'plant',  x:87.6,y:63, w:11, h:30,label:'Fern'},
+];
+let kFocus=-1;
+function buildHotspots(){
+  const wrap=$('#hotspots');
+  HOTSPOTS.forEach((h,i)=>{
+    const b=document.createElement('button');
+    b.className='hotspot';b.dataset.id=h.id;b.setAttribute('aria-label',h.label);
+    b.style.cssText=`left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%`;
+    b.innerHTML=`<span class="tag">${h.label}</span>`+
+      (['desk','cabinet','painting','clock','safe','door'].includes(h.id)?'<span class="spark"></span>':'');
+    b.onclick=()=>{audio();interact(h.id);};
+    b.onmouseenter=()=>setKFocus(i);
+    wrap.appendChild(b);
+  });
+}
+function setKFocus(i){kFocus=i;$$('.hotspot').forEach((b,j)=>b.classList.toggle('kfocus',j===i));}
+
+/* ================= modals ================= */
+function openModal(html){$('#modalCard').innerHTML=
+  `<button class="closeX" id="modalClose" aria-label="Close">✕</button>`+html;
+  $('#modalOv').classList.add('open');
+  $('#modalClose').onclick=()=>{SFX.click();closeModal();};}
+function closeModal(){$('#modalOv').classList.remove('open');state.code='';}
+const modalOpen=()=>$('#modalOv').classList.contains('open');
+
+const ART={
+ drawer:`<svg viewBox="0 0 420 300"><defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#7a5636"/><stop offset="1" stop-color="#3a2614"/></linearGradient>
+   <radialGradient id="dg" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+   <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+   <rect width="420" height="300" fill="#14100a"/>
+   <polygon points="40,70 380,70 420,120 0,120" fill="#8a653c"/>
+   <rect x="30" y="120" width="360" height="150" fill="url(#dw)"/>
+   <polygon points="70,150 350,150 380,205 40,205" fill="#241708"/>
+   <polygon points="70,150 350,150 380,205 40,205" fill="none" stroke="#54381f" stroke-width="5"/>
+   <rect x="88" y="158" width="110" height="36" rx="3" fill="#f2e6c8" transform="rotate(-3 143 176)"/>
+   <path d="M98 170 h88 M98 180 h72" stroke="#9a8256" stroke-width="3"/>
+   <circle cx="320" cy="176" r="17" fill="#8c2731"/><path d="M308 176 h24 M320 164 v24" stroke="#d8b36a" stroke-width="3"/>
+   <ellipse cx="238" cy="178" rx="86" ry="40" fill="url(#dg)"/>
+   <g transform="translate(196 148) rotate(18)"><g fill="none" stroke="#f3d894" stroke-width="8" stroke-linecap="round">
+     <circle cx="16" cy="16" r="14"/><path d="M26 26 L78 66 M64 56 l14-4 M52 46 l12-4"/></g></g>
+   <rect x="52" y="222" width="316" height="34" rx="5" fill="#654627" stroke="#2c1c0e" stroke-width="4"/>
+   <path d="M182 234 h56 M182 234 q28 18 56 0" stroke="#d8b36a" stroke-width="6" fill="none"/></svg>`,
+ cabinet:open=>`<svg viewBox="0 0 420 320"><defs>
+   <linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d3f22"/><stop offset="1" stop-color="#2c1c0e"/></linearGradient>
+   <radialGradient id="cg" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+   </defs>
+   <rect width="420" height="320" fill="#120b05"/>
+   <rect x="52" y="18" width="316" height="286" rx="6" fill="url(#cw)"/>
+   <rect x="52" y="18" width="316" height="286" rx="6" fill="none" stroke="#170e05" stroke-width="4"/>
+   <path d="M42 24 L210 2 L378 24 L378 38 L42 38Z" fill="#654627"/>
+   <rect x="70" y="40" width="280" height="248" fill="#1a1006"/>
+   <ellipse cx="210" cy="205" rx="150" ry="105" fill="url(#cg)"/>
+   <rect x="70" y="148" width="280" height="10" fill="#54381f"/>
+   <rect x="70" y="278" width="280" height="10" fill="#54381f"/>
+   <path d="M112 146 q-19-6-19-30 q0-19 13-27 l0-24 12 0 0 24 q13 8 13 27 q0 24-19 30Z" fill="#a86a28"/>
+   <path d="M100 108 q-4 20 4 34" stroke="#f3d894" stroke-width="4" fill="none" opacity=".8"/>
+   <rect x="106" y="58" width="12" height="9" rx="2" fill="#d8b36a"/>
+   ${[['#274156',150,96],['#6e2b33',176,86],['#2e5a44',200,100],['#6b5a24',224,90]].map(([c,x,h])=>
+     `<rect x="${x}" y="${148-h}" width="22" height="${h}" rx="2" fill="${c}"/><rect x="${x+3}" y="${156-h}" width="16" height="3" fill="#d8b36a" opacity=".8"/><rect x="${x+3}" y="134" width="16" height="3" fill="#d8b36a" opacity=".6"/>`).join('')}
+   <g stroke="#d8b36a" stroke-width="4" fill="#d8b36a" fill-opacity=".28">
+     <path d="M282 84 h40 l-6 34 q-14 11-28 0Z"/><path d="M302 118 v20 M286 142 h32" fill="none"/>
+     <path d="M318 96 h28 l-4 24 q-10 9-20 0Z"/><path d="M332 120 v16 M321 140 h22" fill="none"/></g>
+   <rect x="86" y="252" width="64" height="12" fill="#5e2430"/><rect x="92" y="240" width="54" height="12" fill="#274156"/>
+   <rect x="98" y="228" width="44" height="12" fill="#6b5a24"/>
+   <rect x="292" y="232" width="52" height="42" rx="4" fill="#4c331d" stroke="#d8b36a" stroke-width="2.5"/>
+   <path d="M292 248 h52" stroke="#d8b36a" stroke-width="2.5"/><circle cx="318" cy="254" r="5" fill="#d8b36a"/>
+   <path d="M196 278 l14-22 14 22Z" fill="#3a2614"/>
+   <g transform="rotate(-4 210 216)"><rect x="138" y="182" width="144" height="68" rx="4" fill="#f2e3c2"/>
+   <rect x="138" y="182" width="144" height="68" rx="4" fill="none" stroke="#b08a42" stroke-width="2.5"/>
+   <path d="M142 186 L210 228 L278 186" fill="none" stroke="#b08a42" stroke-width="4"/>
+   <circle cx="210" cy="234" r="14" fill="#8c2731"/><circle cx="210" cy="234" r="14" fill="none" stroke="#5e141c" stroke-width="2.5"/>
+   <text x="210" y="240" text-anchor="middle" font-size="16" fill="#f3c9a0" font-family="Georgia">S</text></g>
+   ${open?`<g><polygon points="70,40 22,66 22,308 70,288" fill="#9fc4d8" opacity=".16"/>
+           <polygon points="70,40 22,66 22,308 70,288" fill="none" stroke="#654627" stroke-width="8"/>
+           <polygon points="350,40 398,66 398,308 350,288" fill="#9fc4d8" opacity=".16"/>
+           <polygon points="350,40 398,66 398,308 350,288" fill="none" stroke="#654627" stroke-width="8"/>
+           <path d="M46 74 L46 296 M374 74 L374 296" stroke="#654627" stroke-width="5"/></g>`
+         :`<rect x="70" y="40" width="136" height="248" fill="#9fc4d8" opacity=".13" stroke="#654627" stroke-width="8"/>
+           <rect x="214" y="40" width="136" height="248" fill="#9fc4d8" opacity=".13" stroke="#654627" stroke-width="8"/>
+           <path d="M70 124 h136 M70 208 h136 M214 124 h136 M214 208 h136" stroke="#654627" stroke-width="5"/>
+           <path d="M88 278 L178 52 L204 52 L114 278Z M232 278 L322 52 L342 52 L252 278Z" fill="#fff" opacity=".07"/>
+           <circle cx="210" cy="196" r="18" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
+           <circle cx="210" cy="192" r="5.5" fill="#241708"/><rect x="207.4" y="192" width="5.2" height="12" fill="#241708"/>`}
+   </svg>`,
+ painting:`<svg viewBox="0 0 440 310"><defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#1b2f52"/><stop offset=".62" stop-color="#4a4a6e"/><stop offset="1" stop-color="#c98a4b"/>
+   </linearGradient></defs>
+   <rect width="440" height="310" fill="#3a2a10"/><rect x="10" y="10" width="420" height="290" fill="none" stroke="#d8b36a" stroke-width="7"/>
+   <rect x="24" y="24" width="392" height="262" fill="url(#ps)"/>
+   ${[[70,66],[140,50],[238,72],[330,46],[104,104],[292,102],[380,92],[196,40]].map(([x,y])=>
+     `<path d="M${x} ${y-10} L${x+3} ${y-3} L${x+10} ${y} L${x+3} ${y+3} L${x} ${y+10} L${x-3} ${y+3} L${x-10} ${y} L${x-3} ${y-3}Z" fill="#fff3cf"/>`).join('')}
+   <circle cx="362" cy="78" r="26" fill="#f6ecd0"/><circle cx="352" cy="68" r="5" fill="#ddd2ae"/>
+   <path d="M24 286 L24 216 Q140 176 250 208 Q350 182 416 216 L416 286Z" fill="#1c2b3a"/>
+   <path d="M24 286 L24 252 Q220 222 416 254 L416 286Z" fill="#12202c"/>
+   <rect x="158" y="204" width="88" height="56" fill="#0e1a26"/><path d="M148 206 L202 168 L256 206Z" fill="#08121c"/>
+   <rect x="258" y="158" width="30" height="102" fill="#0e1a26"/><path d="M252 160 L273 128 L294 160Z" fill="#08121c"/>
+   <circle cx="273" cy="182" r="12" fill="#f2e3c2"/><path d="M273 182 L273 173 M273 182 L267 187" stroke="#241708" stroke-width="3"/>
+   <rect x="176" y="222" width="14" height="17" fill="#ffd98a"/><rect x="204" y="222" width="14" height="17" fill="#ffd98a"/>
+   <rect x="176" y="246" width="14" height="14" fill="#ffb35c"/><rect x="212" y="246" width="14" height="14" fill="#ffd98a"/>
+   <path d="M58 286 q8-44-6-68 M84 286 q-3-38 14-58 M376 286 q6-40-10-64" stroke="#0a1826" stroke-width="9" fill="none"/>
+   <rect x="160" y="288" width="120" height="17" rx="3" fill="#d8b36a"/>
+   <text x="220" y="300.5" text-anchor="middle" font-size="12" letter-spacing="2" fill="#3a2a10" font-family="Georgia">THE SILENT HOUR</text></svg>`,
+ clock:`<svg viewBox="0 0 340 340"><rect width="340" height="340" fill="#141a22"/>
+   <circle cx="170" cy="170" r="148" fill="#3a2614"/><circle cx="170" cy="170" r="136" fill="#d8b36a"/>
+   <circle cx="170" cy="170" r="124" fill="#f2e6c8"/>
+   ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=i%3?104:96;
+     return `<line x1="${170+Math.sin(a)*r1}" y1="${170-Math.cos(a)*r1}" x2="${170+Math.sin(a)*116}" y2="${170-Math.cos(a)*116}" stroke="#4a3418" stroke-width="${i%3?3:6}"/>`;}).join('')}
+   <g font-family="Georgia" font-size="27" fill="#4a3418" text-anchor="middle">
+     <text x="170" y="86">XII</text><text x="262" y="180">III</text><text x="170" y="272">VI</text><text x="78" y="180">IX</text></g>
+   <line x1="170" y1="170" x2="138" y2="112" stroke="#241708" stroke-width="11" stroke-linecap="round"/>
+   <line x1="170" y1="170" x2="82" y2="138" stroke="#241708" stroke-width="8" stroke-linecap="round"/>
+   <circle cx="170" cy="170" r="12" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
+   <text x="170" y="232" text-anchor="middle" font-size="15" letter-spacing="4" fill="#8a6a2e" font-family="Georgia">EST · 1897</text></svg>`,
+ door:`<svg viewBox="0 0 360 402"><defs>
+   <linearGradient id="dr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#654627"/><stop offset=".5" stop-color="#54381f"/><stop offset="1" stop-color="#3f2a15"/></linearGradient>
+   <radialGradient id="dl" cx=".88" cy=".5" r=".7"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+   </defs>
+   <rect width="360" height="402" fill="#1d1106"/>
+   <rect x="30" y="12" width="300" height="382" fill="url(#dr)"/>
+   ${[0,1,2,3,4,5,6].map(i=>`<path d="M${58+i*42} 16 q${i%2?7:-7} 190 0 374" stroke="#2c1c0e" stroke-opacity=".5" stroke-width="3" fill="none"/>`).join('')}
+   <g fill="none" stroke="#241708" stroke-width="6"><rect x="62" y="40" width="236" height="92" rx="8"/>
+   <rect x="62" y="152" width="236" height="92" rx="8"/><rect x="62" y="264" width="236" height="104" rx="8"/></g>
+   <g fill="none" stroke="#9a7440" stroke-width="3"><rect x="72" y="50" width="216" height="72" rx="7"/>
+   <rect x="72" y="162" width="216" height="72" rx="7"/><rect x="72" y="274" width="216" height="84" rx="7"/></g>
+   <rect x="30" y="12" width="300" height="382" fill="url(#dl)"/>
+   <rect x="30" y="12" width="300" height="382" fill="none" stroke="#170e05" stroke-width="6"/>
+   <rect x="324" y="12" width="6" height="382" fill="#ffe9b0" opacity=".85"/>
+   <circle cx="286" cy="206" r="17" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
+   <circle cx="286" cy="206" r="6" fill="#8a6a2e"/>
+   <rect x="282" y="198" width="46" height="13" rx="6.5" fill="#e9c877" stroke="#5e4212" stroke-width="2"/>
+   <rect x="128" y="20" width="104" height="24" rx="4" fill="#d8b36a"/>
+   <text x="180" y="37" text-anchor="middle" font-size="15" letter-spacing="4" fill="#3a2a10" font-family="Georgia">STUDY</text></svg>`
+};
+function flavorArt(glyph,bg){return `<svg viewBox="0 0 420 300"><defs>
+  <radialGradient id="fg" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${bg[0]}"/>
+  <stop offset="1" stop-color="${bg[1]}"/></radialGradient></defs>
+  <rect width="420" height="300" fill="url(#fg)"/>
+  <text x="210" y="196" text-anchor="middle" font-size="128">${glyph}</text></svg>`;}
+
+function openDrawer(){
+  if(state.brassTaken){openModal(`<h2>THE DESK DRAWER</h2><div class="sub">Searched</div>
+    <div class="split"><div class="art">${ART.drawer}</div>
+    <div><p>Letter paper, sealing wax, a smell of cedar — and nothing else you need.
+    The brass key is already in your pocket.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`);
+    return;}
+  state.drawerOpen=true;SFX.paper();
+  openModal(`<h2>THE DESK DRAWER</h2><div class="sub">It slides open with a sigh</div>
+   <div class="split"><div class="art">${ART.drawer}</div>
+   <div><p>Under a stack of letter paper, something catches the lamplight —
+   a <b style="color:#f3d894">small brass key</b>, warm as if recently held.
+   Whoever locked this room left it here on purpose. Or in a hurry.</p>
+   <div class="row" style="justify-content:flex-start">
+     <button class="btn" id="takeBrass">Take the brass key</button></div></div></div>`);
+  $('#takeBrass').onclick=()=>{state.brassTaken=true;give('brassKey');SFX.jingle();closeModal();
+    toast('🗝 <b>Brass key</b> added to your inventory. What does it open?');};
+}
+function openCabinet(){
+  if(!state.cabinetOpen){
+    if(has('brassKey')){
+      state.cabinetOpen=true;state.sel=null;renderInv();SFX.unlock();renderObjective();
+      toast('🔓 The brass key turns. The cabinet doors swing open…',2800);
+      setTimeout(openCabinet,650);return;
+    }
+    SFX.rattle();
+    openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Locked</div>
+     <div class="split"><div class="art">${ART.cabinet(false)}</div>
+     <div><p>Behind the glass: a decanter, two goblets — and a <b style="color:#f3d894">sealed envelope</b>,
+     propped up where you cannot miss it. The little brass lock will not budge.
+     You need its key.</p>
+     <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Keep searching</button></div></div></div>`);
+    return;
+  }
+  if(state.noteTaken){
+    openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Open</div>
+     <div class="split"><div class="art">${ART.cabinet(true)}</div>
+     <div><p>Decanter, goblets, dust. The envelope is in your pocket —
+     click it in your inventory whenever you want to re-read it.</p>
+     <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Close</button></div></div></div>`);
+    return;
+  }
+  SFX.paper();
+  openModal(`<h2>THE GLASS CABINET</h2><div class="sub">Something was left for you</div>
+   <div class="split"><div class="art">${ART.cabinet(true)}</div>
+   <div><p>The envelope is addressed in a careful hand: <i>“For whoever wakes
+   in my study.”</i> The wax seal is still warm from the firelight.</p>
+   <div class="row" style="justify-content:flex-start">
+     <button class="btn" id="takeNote">Take &amp; open the note</button></div></div></div>`);
+  $('#takeNote').onclick=()=>{state.noteTaken=true;give('note');SFX.paper();openNote();};
+}
+function openNote(){
+  state.noteRead=true;renderObjective();SFX.paper();
+  openModal(`<h2>THE SEALED NOTE</h2><div class="sub">In a careful hand</div>
+   <div style="max-width:560px;margin:0 auto"><div class="parchment">
+     <h3>· FOR WHOEVER WAKES ·</h3>
+     <p>“Forgive the locks. The house must believe you are still inside.</p>
+     <p>The safe keeps the way out. It remembers <b>the hour this house
+     fell silent</b> — an hour that has been staring at you, in plain sight,
+     since you opened your eyes.</p>
+     <p>Four numbers. Nothing more.”</p>
+     <div class="wax">S</div><div class="sig">— S.</div>
+   </div></div>
+   <div class="row"><button class="btn" onclick="closeModal()">Fold it away</button></div>`);
+}
+function openPainting(){
+  state.paintSeen=true;
+  openModal(`<h2>“THE SILENT HOUR”</h2><div class="sub">Oil on canvas · unsigned</div>
+   <div class="split"><div class="art">${ART.painting}</div>
+   <div><p>A house at dusk, four windows lit, and <b style="color:#f3d894">four stars</b>
+   burning brighter than the rest. In the clock tower, tiny painted hands are
+   frozen just before midnight — the same silent hour, kept in miniature.</p>
+   <p style="margin-top:.7em">Whoever painted this wanted the hour remembered.
+   The real clock in this room may remember it exactly.</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Step back</button></div></div></div>`);
+}
+function openClock(){
+  state.clockSeen=true;
+  openModal(`<h2>THE GRANDFATHER CLOCK</h2><div class="sub">It is not ticking</div>
+   <div class="split"><div class="art">${ART.clock}</div>
+   <div><p>The pendulum hangs motionless. The hands stopped at
+   <b style="color:#f3d894;font-size:1.25em">11:47</b> — thirteen minutes to midnight,
+   the hour this house fell silent.</p>
+   <p style="margin-top:.7em">${state.noteRead
+     ? 'Four numbers, the note said. <b style="color:#f3d894">1 · 1 · 4 · 7</b> — the safe is waiting.'
+     : 'Why would a clock stop at such an exact minute? Someone wanted this hour kept.'}</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Step back</button></div></div></div>`);
+}
+
+function openSafe(){
+  if(state.safeOpen&&!state.ironTaken){
+    openModal(`<h2>THE SAFE STANDS OPEN</h2><div class="sub">Inside: one heavy iron key</div>
+     <div class="split"><div class="art">${flavorArt('🗝',['#3d4a58','#10161f'])}</div>
+     <div><p>On a bed of green baize lies a <b style="color:#f3d894">heavy iron key</b> —
+     far too grand for a cabinet. This is a door key. Perhaps, with patience,
+     a key for three locks at once.</p>
+     <div class="row" style="justify-content:flex-start">
+       <button class="btn" id="takeIron">Take the iron key</button></div></div></div>`);
+    $('#takeIron').onclick=()=>{state.ironTaken=true;give('ironKey');SFX.jingle();closeModal();
+      toast('🗝 <b>Iron key</b> in hand. Now — the door and its three locks.');};
+    return;
+  }
+  if(state.safeOpen){toast('The safe is empty now, except for green baize and satisfaction.');return;}
+  state.code=state.code||'';
+  openModal(`<h2>THE STEEL SAFE</h2><div class="sub">Argent &amp; Co. · four-number combination</div>
+   <div class="safeWrap">
+     <div class="safeDoor" id="safeDoorArt">
+       <div class="rivet" style="top:14px;left:14px"></div><div class="rivet" style="top:14px;right:14px"></div>
+       <div class="rivet" style="bottom:14px;left:14px"></div><div class="rivet" style="bottom:14px;right:14px"></div>
+       <div class="safeBrand">A R G E N T</div>
+       <div class="wheel" id="safeWheelArt"><div class="hub"></div></div>
+     </div>
+     <div>
+       <div id="safeDisplay">––––</div>
+       <div class="leds" id="safeLeds"><i></i><i></i><i></i><i></i></div>
+       <div class="keypad" id="keypad">
+         ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
+         <button class="key wide" data-k="C">CLEAR</button>
+         <button class="key" data-k="0">0</button>
+         <button class="key wide" data-k="E" style="color:#9fe8b0">OPEN ⏎</button>
+       </div>
+       <p style="text-align:center;margin-top:12px;color:#c4b088;font-size:clamp(11px,1.05vw,14px)">
+       ${state.noteRead?'“The hour this house fell silent…” — in plain sight all along.'
+                       :'A four-number code. Somewhere in this room, the numbers are hiding in plain sight.'}</p>
+     </div>
+   </div>`);
+  $$('#keypad .key').forEach(b=>b.onclick=()=>pressKey(b.dataset.k));
+  renderCode();
+}
+function renderCode(){
+  const d=$('#safeDisplay');if(!d)return;
+  d.textContent=(state.code+'––––').slice(0,4).split('').join('');
+  d.classList.remove('err');
+  $$('#safeLeds i').forEach((led,i)=>led.classList.toggle('on',i<state.code.length));
+  const w=$('#safeWheelArt');if(w)w.style.transform=
+    `translate(-50%,-50%) rotate(${state.code.length*47}deg)`;
+}
+function pressKey(k){
+  audio();
+  if(k==='C'){state.code='';SFX.click();renderCode();return;}
+  if(k==='E'){submitCode();return;}
+  if(state.code.length>=4)return;
+  state.code+=k;SFX.beep();renderCode();
+  if(state.code.length===4)setTimeout(submitCode,320);
+}
+function submitCode(){
+  if(state.code.length<4){toast('The safe wants <b>four</b> numbers.');return;}
+  if(state.code===CODE){
+    state.safeOpen=true;state.code='';renderLocks();renderObjective();SFX.safeOpen();
+    const w=$('#safeWheelArt');if(w)w.style.transform='translate(-50%,-50%) rotate(360deg)';
+    toast('🔓 <b>Clunk.</b> The safe door swings open on silent hinges…',3000);
+    setTimeout(openSafe,900);
+  }else{
+    SFX.error();
+    const d=$('#safeDisplay'),art=$('#safeDoorArt');
+    if(d){d.classList.add('err');d.textContent='✕✕✕✕';}
+    if(art){art.classList.remove('shake');void art.offsetWidth;art.classList.add('shake');}
+    state.code='';
+    setTimeout(renderCode,750);
+    toast(state.clockSeen?'Not that hour. Think — when exactly did the house fall silent?'
+                         :'Wrong. The clue is somewhere in this room, in plain sight.',3000);
+  }
+}
+const LOCK_NAMES=[
+ ['The padlock','A heavy brass padlock on a hasp, cold to the touch.'],
+ ['The deadbolt','A square iron bolt, sunk deep into the frame.'],
+ ['The handle lock','The elegant one — it guards the handle itself.']];
+function openDoor(){
+  const all=state.locks.every(Boolean),n=state.locks.filter(Boolean).length;
+  openModal(`<h2>THE STUDY DOOR</h2><div class="sub">${all?'All three locks are open':n+' of 3 locks open'}</div>
+   <div class="split">
+     <div class="doorArt">${ART.door}</div>
+     <div>
+       ${LOCK_NAMES.map(([name,desc],i)=>`
+       <div class="lockRow ${state.locks[i]?'open':''}">
+         <div class="ic">${ICON.lock(state.locks[i])}</div>
+         <div><b>${name}</b><small>${desc}</small></div>
+         ${state.locks[i]?'<span class="st">OPEN ✓</span>'
+           :`<button class="btn ${has('ironKey')?'':'ghost'}" data-lock="${i}" style="padding:.5em 1.2em">
+              ${has('ironKey')?'Unlock 🗝':'Locked'}</button>`}
+       </div>`).join('')}
+       ${all?`<div class="row"><button class="btn" id="btnEscape" style="font-size:1.15em">
+               🌅 Open the door &amp; escape</button></div>`
+            :`<p style="color:#c4b088">${has('ironKey')
+               ?'The iron key fits all three — one patient turn at a time.'
+               :'Three locks, and not one of them will move without the right key. The way out is kept somewhere in this room.'}</p>`}
+     </div>
+   </div>`);
+  $$('#modalCard [data-lock]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.lock;
+    if(!has('ironKey')){SFX.rattle();
+      toast('🔒 It rattles, but holds. You need the <b>iron key</b>.');return;}
+    state.locks[i]=true;state.sel=null;renderInv();renderLocks();renderObjective();SFX.unlock();
+    const left=state.locks.filter(x=>!x).length;
+    toast(left?`🔓 <b>${LOCK_NAMES[i][0]}</b> opens. ${left} lock${left>1?'s':''} to go.`
+              :'🔓 The last lock sighs open. Dawn is on the other side of that door.',3200);
+    openDoor();
+  });
+  const esc=$('#btnEscape');
+  if(esc)esc.onclick=winGame;
+}
+function winGame(){
+  closeModal();SFX.creak();renderLocks();
+  state.won=true;state.frozen=false;
+  setTimeout(()=>{
+    SFX.win();
+    const secs=Math.floor(state.elapsed);
+    const score=Math.max(100,1500-secs*2-state.hints*120);
+    const stars=score>=1050?3:score>=650?2:1;
+    $('#winStars').innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?'lit':''}">★</span>`).join('');
+    $('#winTime').textContent=fmt(secs);
+    $('#winHints').textContent=state.hints;
+    $('#winScore').textContent=score;
+    $('#winOv').classList.add('open');
+  },850);
+}
+const FLAVOR={
+ window:['THE MOONLIT WINDOW','🌙',['#274156','#0a1830'],
+   'Barred with iron, frosted at the corners. The moon is high and the garden below is silver and empty. No way out here — but a fine view while you think.'],
+ books:['THE BOOKSHELF','📚',['#4a3220','#170e05'],
+   'Histories, atlases, a shelf of poetry with the spines cracked from love. One title catches your eye: <i>“On Keeping Time”</i>. The house, it seems, is obsessed with hours.'],
+ fireplace:['THE FIREPLACE','🔥',['#7a3a16','#1c0e06'],
+   'A low, well-kept fire. Someone tended this room recently — and expected you to be comfortable while you solved it. The poker is chained; the mantel clock is only a vase.'],
+ armchair:['THE ARMCHAIR','🛋',['#2e6b57','#10241c'],
+   'Still warm, or is that your imagination? A cushion, a cooling cup of tea, a book left open face-down. Whoever sat here left in no hurry at all.'],
+ rug:['THE RUG & THE CAT','🐈‍⬛',['#7c2d35','#2c0f14'],
+   'A Persian rug, a sleeping cat, one ear twitching at the fire. Under the rug: floorboards. The cat opens one eye, judges you, and goes back to sleep.'],
+ plant:['THE FERN','🌿',['#2e6b4a','#0e2418'],
+   'Thriving, smug, and entirely innocent. You check the pot anyway. Soil. A fern is a fern.']
+};
+function openFlavor(id){
+  const[t,glyph,bg,text]=FLAVOR[id];SFX.click();
+  openModal(`<h2>${t}</h2><div class="sub">You take a closer look</div>
+   <div class="split"><div class="art">${flavorArt(glyph,bg)}</div>
+   <div><p>${text}</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="closeModal()">Back to searching</button></div></div></div>`);
+}
+function interact(id){
+  if(!state.started||state.paused||state.won)return;
+  SFX.click();
+  if(id==='desk')openDrawer();
+  else if(id==='cabinet')openCabinet();
+  else if(id==='painting')openPainting();
+  else if(id==='clock')openClock();
+  else if(id==='safe')openSafe();
+  else if(id==='door')openDoor();
+  else openFlavor(id);
+}
+function hint(){
+  if(!state.started||state.won)return;
+  state.hints++;SFX.click();
+  const o=objective().n;
+  const hints=[
+   '💡 Start with the <b>desk drawer</b> — lamplight is catching on something inside.',
+   '💡 The <b>brass key</b> fits the little lock on the <b>glass cabinet</b> under the bookshelf.',
+   '💡 Take the <b>sealed note</b> from the cabinet and read it — it names the clue.',
+   state.clockSeen?'💡 The clock stopped at <b>11:47</b>. Four numbers for the safe keypad.'
+                   :'💡 “The hour the house fell silent” — look at the <b>grandfather clock</b>. It is not ticking.',
+   '💡 Open the safe again and take the <b>iron key</b>.',
+   '💡 Click the <b>door</b> and turn the iron key in each of the <b>three locks</b>.',
+   '💡 All three locks are open — click the door and step through.'];
+  toast(hints[o],4600);
+}
+
+/* ================= flow ================= */
+function renderAll(){renderInv();renderObjective();renderTimer();renderLocks();
+  $('#hud').style.visibility=state.started?'visible':'hidden';
+  $('#btnSound').textContent=state.muted?'✕':'♪';
+  $('#btnSound').style.opacity=state.muted?.55:1;}
+function begin(){
+  audio();startAmbient();
+  state.started=true;state.paused=false;state.frozen=false;
+  $('#titleOv').classList.remove('open');renderAll();SFX.click();
+  toast('🔒 The door clicks shut behind you. <b>Search the study</b> — click anything that catches your eye.',4200);
+}
+function restart(startNow=true){
+  const muted=state.muted;state=fresh();state.muted=muted;
+  closeModal();['pauseOv','helpOv','winOv'].forEach(id=>$('#'+id).classList.remove('open'));
+  renderAll();
+  if(startNow){state.started=true;$('#titleOv').classList.remove('open');renderAll();
+    toast('↻ A new silent hour. The locks are fastened, the clock is stopped — begin again.',3600);}
+  else $('#titleOv').classList.add('open');
+}
+function togglePause(force){
+  if(!state.started||state.won)return;
+  state.paused=force!==undefined?force:!state.paused;
+  $('#pauseOv').classList.toggle('open',state.paused);SFX.click();
+}
+$('#btnBegin').onclick=begin;
+$('#btnHint').onclick=()=>{audio();hint();};
+$('#btnPause').onclick=()=>togglePause();
+$('#btnResume').onclick=()=>togglePause(false);
+$('#btnHelp').onclick=()=>{$('#helpOv').classList.add('open');SFX.click();};
+$('#btnRestart').onclick=()=>{audio();restart(state.started);};
+$('#btnRestart2').onclick=()=>restart(true);
+$('#btnAgain').onclick=()=>restart(true);
+$('#btnSound').onclick=()=>{state.muted=!state.muted;audio();
+  if(ambientGain)ambientGain.gain.value=state.muted?0:0.028;
+  renderAll();if(!state.muted)SFX.click();
+  toast(state.muted?'🔇 Sound off.':'♪ Sound on — hear that fire?',1800);};
+$$('[data-close]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.close).classList.remove('open');SFX.click();});
+$('#modalOv').addEventListener('click',e=>{if(e.target.id==='modalOv')closeModal();});
+
+let lastTick=performance.now();
+setInterval(()=>{const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
+  if(state.started&&!state.paused&&!state.won&&!state.frozen&&!modalOpen()){
+    state.elapsed+=dt;renderTimer();}
+  else if(state.started&&!state.paused&&!state.won&&!state.frozen){
+    state.elapsed+=dt*0.35;renderTimer();} // time still passes while you examine, only slower
+},250);
+
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(modalOpen()&&/^[0-9]$/.test(k)&&$('#keypad')){pressKey(k);return;}
+  if(modalOpen()&&k==='Backspace'&&$('#keypad')){state.code=state.code.slice(0,-1);renderCode();return;}
+  if(k==='Escape'){
+    if($('#helpOv').classList.contains('open')){$('#helpOv').classList.remove('open');return;}
+    if(modalOpen()){closeModal();return;}
+    togglePause();return;}
+  if(!state.started&&(k==='Enter'||k===' ')){e.preventDefault();begin();return;}
+  if(k==='p'||k==='P'){togglePause();return;}
+  if(k==='r'||k==='R'){restart(state.started);return;}
+  if(k==='h'||k==='H'){hint();return;}
+  if(k==='m'||k==='M'){$('#btnSound').click();return;}
+  if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();
+    setKFocus((kFocus+1+HOTSPOTS.length)%HOTSPOTS.length);return;}
+  if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();
+    setKFocus((kFocus-1+HOTSPOTS.length)%HOTSPOTS.length);return;}
+  if((k==='Enter'||k===' ')&&kFocus>=0&&!modalOpen()&&state.started&&!state.paused){
+    e.preventDefault();audio();interact(HOTSPOTS[kFocus].id);}
+});
+
+/* ================= deterministic demo scenes ================= */
+function sceneSetup(n,play){
+  state.started=true;state.frozen=!play;
+  $('#titleOv').classList.remove('open');
+  if(n===1){state.started=false;state.frozen=true;state.elapsed=0;
+    $('#titleOv').classList.add('open');}
+  if(n===2){state.inv=['brassKey','note'];state.brassTaken=state.cabinetOpen=
+    state.noteTaken=state.noteRead=state.clockSeen=true;state.elapsed=252;
+    renderAll();openSafe();state.code='11';renderCode();return;}
+  if(n===3){state.inv=['brassKey'];state.brassTaken=state.cabinetOpen=true;
+    state.elapsed=138;renderAll();openCabinet();return;}
+  if(n===4){state.inv=['brassKey','note','ironKey'];
+    state.brassTaken=state.cabinetOpen=state.noteTaken=state.noteRead=
+    state.clockSeen=state.safeOpen=state.ironTaken=true;
+    state.locks=[true,true,true];state.elapsed=386;
+    renderAll();openDoor();return;}
+  renderAll();
+}
+buildHotspots();
+const params=new URLSearchParams(location.search);
+const scene=parseInt(params.get('scene')||'0',10);
+if(scene>=1&&scene<=4)sceneSetup(scene,params.get('play')==='1');
+else{$('#titleOv').classList.add('open');renderAll();}
+</script>
+</body>
+</html>
