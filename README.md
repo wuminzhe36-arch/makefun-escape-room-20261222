@@ -1,4 +1,4 @@
-# THE SILENT HOUR — Escape Room (v3)
+# THE SILENT HOUR — Escape Room (v4)
 
 An original, fully offline escape-room game in a single static HTML file
 (plus painted room art in `game/art/`). You wake in a lamplit Victorian
@@ -41,6 +41,7 @@ Or build `out/` with Node 22+: `MAKEFUN_OUTPUT_DIR=out node main.ts`.
 | Click object | Search / examine |
 | Click item, then item | Combine |
 | Click item, then object | Use item there |
+| Right-click item | Inspect it |
 | **J** | Journal of clues |
 | **H** | Hint (3 tiers, costs score) |
 | 0–9 / Backspace | Safe keypad |
@@ -53,7 +54,7 @@ Or build `out/` with Node 22+: `MAKEFUN_OUTPUT_DIR=out node main.ts`.
 - `game/index.html?scene=1` — title, Normal/Hard select, full study
 - `game/index.html?scene=2` — safe keypad mid-deduction
 - `game/index.html?scene=3` — journal with the clue chain
-- `game/index.html?scene=4` — door, all three locks open
+- `game/index.html?scene=4` — door, two of three locks open
 
 Add `&play=1` to unfreeze a scene and play from it.
 
