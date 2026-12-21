@@ -1,4 +1,4 @@
-# THE SILENT HOUR — Escape Room (v6)
+# THE SILENT HOUR — Escape Room (v10 — final)
 
 [![make.fun](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
@@ -69,4 +69,12 @@ Add `&play=1` to unfreeze a scene and play from it.
 Painted art (`game/art/*.jpg`, kept from v2) + inline SVG/CSS; all sound
 synthesised with WebAudio — zero external requests at runtime.
 
-Autosave keeps your place between visits; Continue resumes the room. Progress is stored only in your browser.
+Autosave keeps your place between visits; Continue resumes the room, and your
+best escape (rank, score, time) is remembered on the title screen. The ending
+card reports clues found and badges (no hints, every clue, flawless, hard mode).
+Progress is stored only in your browser — no network, ever. Inventory and
+keyboard input are guarded while any overlay is open, focus is trapped in
+the topmost dialog, delayed close-ups cannot resurrect after a restart,
+damaged saves are sanitised so they can never soft-lock the room, and on
+portrait phones the readable layers use the full viewport while the painted
+room stays in register.

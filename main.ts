@@ -10,7 +10,7 @@ const targetDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
 function stageFolder(name: string): void {
   const source = join(rootDir, name);
-  if (!existsSync(source)) return;
+  if (!existsSync(source)) throw new Error(`missing required folder: ${name}`);
   cpSync(source, join(targetDir, name), { recursive: true });
 }
 

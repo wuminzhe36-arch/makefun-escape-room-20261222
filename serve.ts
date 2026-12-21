@@ -1,7 +1,7 @@
 // Tiny static server for local play: node serve.ts -> http://localhost:8080
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), 'game');
@@ -16,9 +16,11 @@ const types: Record<string, string> = {
 };
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
-  const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+  let rel: string;
+  try { rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1)); }
+  catch { res.writeHead(400).end(); return; }
   const path = normalize(join(root, rel));
-  if (!path.startsWith(root)) { res.writeHead(403).end(); return; }
+  if (path !== root && !path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
   try {
     const data = await readFile(path);
     res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
