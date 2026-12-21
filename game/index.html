@@ -231,426 +231,41 @@
   .dust{animation:drift 9s linear infinite}
   @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-46px)}}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+  #roomArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .fx{position:absolute;pointer-events:none;z-index:4}
+  .fxFire{left:44%;top:58%;width:15%;height:26%;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,150,50,.34),rgba(255,90,20,.12) 55%,transparent 72%);
+    mix-blend-mode:screen;animation:flick 2.8s ease-in-out infinite}
+  @keyframes flick{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:1;transform:scale(1.05,1.1)}55%{opacity:.6}75%{opacity:.95;transform:scale(1.03,1.07)}}
+  .fxMoon{left:2%;top:0;width:26%;height:72%;
+    background:linear-gradient(112deg,transparent 30%,rgba(150,190,255,.13) 48%,rgba(150,190,255,.05) 62%,transparent 78%);
+    mix-blend-mode:screen;animation:moonbreath 7s ease-in-out infinite}
+  @keyframes moonbreath{50%{opacity:.65}}
+  .fxLamp{left:0;top:50%;width:14%;height:24%;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,220,140,.20),transparent 70%);mix-blend-mode:screen}
+  #lockIcons{display:none}
+  #lockIcons .lk{position:absolute;width:2.6%;aspect-ratio:1;transform:translate(-50%,-50%);
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.8))}
+  #lockIcons .lk svg{width:100%;height:100%}
+  .art img,.doorArt img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .art .crop{width:100%;height:100%;min-height:240px;border-radius:10px;background-size:340%;background-repeat:no-repeat}
+  .card{background:linear-gradient(160deg,rgba(35,30,22,.97),rgba(16,14,11,.97) 55%,rgba(10,9,8,.97));
+    backdrop-filter:blur(6px)}
+  #titleOv{background:linear-gradient(90deg,rgba(3,6,10,.88) 0%,rgba(3,6,10,.62) 42%,rgba(3,6,10,.08) 72%,transparent);
+    justify-content:flex-start;padding-left:4.5%}
+  #inventory{backdrop-filter:blur(8px)}
+  #hud{backdrop-filter:blur(4px)}
+
+  .safeDoor::before,.safeDoor::after{display:none!important}
+  body:has(#titleOv.open) #inventory{opacity:0;pointer-events:none}
+  .key{background:linear-gradient(180deg,#3a3428,#1c1913);border-color:rgba(216,179,106,.45)}
 </style>
 </head>
 <body>
 <div id="stage" aria-label="The Silent Hour escape room game">
   <!-- ======================= THE ROOM ======================= -->
-  <svg id="room" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img"
-       aria-label="A moody Victorian study at night: moonlit window, bookshelf, fireplace, painting, grandfather clock, safe and a door with three locks">
-    <defs>
-      <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#22384a"/><stop offset=".55" stop-color="#182b3a"/><stop offset="1" stop-color="#101e29"/>
-      </linearGradient>
-      <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#0d1a26"/><stop offset="1" stop-color="#1a2f40"/>
-      </linearGradient>
-      <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0">
-        <stop offset="0" stop-color="#0c1824"/><stop offset="1" stop-color="#1b3042"/>
-      </linearGradient>
-      <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4a3220"/><stop offset=".5" stop-color="#5d4028"/><stop offset="1" stop-color="#2e1e12"/>
-      </linearGradient>
-      <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#6b4a2c"/><stop offset=".5" stop-color="#54381f"/><stop offset="1" stop-color="#3a2614"/>
-      </linearGradient>
-      <linearGradient id="woodD" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4c331d"/><stop offset="1" stop-color="#2c1c0e"/>
-      </linearGradient>
-      <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f6e3a6"/><stop offset=".5" stop-color="#c9a254"/><stop offset="1" stop-color="#7d5c24"/>
-      </linearGradient>
-      <linearGradient id="steelG" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#4b5866"/><stop offset=".5" stop-color="#2b3540"/><stop offset="1" stop-color="#161d26"/>
-      </linearGradient>
-      <radialGradient id="fireGlow" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#ffb35c" stop-opacity=".85"/><stop offset=".55" stop-color="#e07a2e" stop-opacity=".34"/>
-        <stop offset="1" stop-color="#e07a2e" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#ffe9b0" stop-opacity=".9"/><stop offset=".5" stop-color="#f3c96b" stop-opacity=".3"/>
-        <stop offset="1" stop-color="#f3c96b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#cfe4ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#0a1830"/><stop offset=".7" stop-color="#16304f"/><stop offset="1" stop-color="#1d4066"/>
-      </linearGradient>
-      <linearGradient id="paintSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#1b2f52"/><stop offset=".62" stop-color="#4a4a6e"/><stop offset="1" stop-color="#c98a4b"/>
-      </linearGradient>
-      <linearGradient id="velvetG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3a8268"/><stop offset="1" stop-color="#1d4a3a"/>
-      </linearGradient>
-      <linearGradient id="rugG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#7c2d35"/><stop offset="1" stop-color="#4c1a22"/>
-      </linearGradient>
-      <pattern id="damask" width="46" height="46" patternUnits="userSpaceOnUse">
-        <path d="M23 6 L30 18 L23 30 L16 18 Z M23 34 l4 6 -4 6 -4 -6Z" fill="none" stroke="#ffffff" stroke-opacity=".055"/>
-        <circle cx="0" cy="23" r="2.4" fill="#ffffff" fill-opacity=".05"/><circle cx="46" cy="23" r="2.4" fill="#ffffff" fill-opacity=".05"/>
-      </pattern>
-      <pattern id="stone" width="72" height="34" patternUnits="userSpaceOnUse">
-        <rect width="72" height="34" fill="#5a5348"/>
-        <rect x="1" y="1" width="34" height="15" rx="3" fill="#6b6254"/><rect x="37" y="1" width="34" height="15" rx="3" fill="#605748"/>
-        <rect x="-17" y="18" width="34" height="15" rx="3" fill="#655b4c"/><rect x="19" y="18" width="34" height="15" rx="3" fill="#5e5346"/>
-        <rect x="55" y="18" width="34" height="15" rx="3" fill="#6b6254"/>
-      </pattern>
-      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
-      <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
-      <clipPath id="winClip"><path d="M48 402 L48 196 Q48 118 104 112 Q160 118 160 196 L160 402 Z"/></clipPath>
-      <clipPath id="paintClip"><rect x="486" y="118" width="198" height="140"/></clipPath>
-      <clipPath id="rugClip"><polygon points="430,592 952,592 1064,706 318,706"/></clipPath>
-    </defs>
-
-    <!-- walls & floor -->
-    <polygon points="0,0 1280,0 1112,96 168,96" fill="#0a141f"/>
-    <polygon points="0,0 168,96 168,522 0,648" fill="url(#wallL)"/>
-    <polygon points="1280,0 1112,96 1112,522 1280,648" fill="url(#wallR)"/>
-    <rect x="168" y="96" width="944" height="426" fill="url(#wallG)"/>
-    <rect x="168" y="96" width="944" height="426" fill="url(#damask)"/>
-    <polygon points="0,648 168,522 1112,522 1280,648 1280,720 0,720" fill="url(#floorG)"/>
-    <g id="parquet" stroke="#241608" stroke-opacity=".55" stroke-width="2"></g>
-    <g id="floorSheen"><ellipse cx="640" cy="640" rx="520" ry="66" fill="#ffca7a" opacity=".07" filter="url(#soft)"/></g>
-    <!-- crown + skirting + wainscot -->
-    <rect x="168" y="96" width="944" height="12" fill="#0d1a26"/>
-    <rect x="168" y="108" width="944" height="4" fill="url(#brassG)" opacity=".55"/>
-    <rect x="168" y="452" width="944" height="70" fill="#12222f"/>
-    <rect x="168" y="452" width="944" height="5" fill="#2a4256"/>
-    <g id="wainscot" fill="none" stroke="#274156" stroke-width="3"></g>
-    <rect x="168" y="510" width="944" height="12" fill="#0a1620"/>
-    <!-- ceiling beams -->
-    <g fill="#1c1208"><polygon points="250,0 300,0 330,96 296,96"/><polygon points="615,0 665,0 662,96 618,96"/>
-    <polygon points="980,0 1030,0 984,96 950,96"/></g>
-
-    <!-- moonlight shaft -->
-    <polygon points="70,180 160,220 470,560 250,600" fill="#bcd8ff" opacity=".10" filter="url(#soft)"/>
-    <polygon points="90,300 160,330 420,590 300,600" fill="#bcd8ff" opacity=".07" filter="url(#soft)"/>
-
-    <!-- ===== window (left wall) ===== -->
-    <g>
-      <ellipse cx="104" cy="250" rx="130" ry="190" fill="url(#moonGlow)" opacity=".5"/>
-      <path d="M40 410 L40 196 Q40 104 104 98 Q168 104 168 196 L168 410 Z" fill="#241708"/>
-      <g clip-path="url(#winClip)">
-        <rect x="40" y="100" width="128" height="310" fill="url(#skyG)"/>
-        <g id="winStars" fill="#eaf3ff"></g>
-        <circle cx="122" cy="168" r="27" fill="#f4ecd2"/>
-        <circle cx="122" cy="168" r="27" fill="none" stroke="#fff8e0" stroke-opacity=".6"/>
-        <circle cx="112" cy="158" r="5" fill="#ddd2ae"/><circle cx="132" cy="180" r="4" fill="#ddd2ae"/><circle cx="126" cy="152" r="3" fill="#e4d8b4"/>
-        <path d="M40 402 L40 340 Q80 306 116 336 Q146 312 168 338 L168 402Z" fill="#0a1a28"/>
-        <path d="M52 402 L66 330 L80 402Z M128 402 L142 322 L156 402Z" fill="#07131e"/>
-        <rect x="96" y="356" width="7" height="9" fill="#ffd98a"/><rect x="112" y="366" width="6" height="8" fill="#ffd98a" opacity=".8"/>
-      </g>
-      <path d="M48 402 L48 196 Q48 118 104 112 Q160 118 160 196 L160 402" fill="none" stroke="#3a2812" stroke-width="7"/>
-      <path d="M104 112 L104 402 M48 250 L160 250 M48 330 L160 330" stroke="#2c1e0e" stroke-width="6"/>
-      <rect x="34" y="404" width="140" height="13" rx="3" fill="url(#woodG)"/>
-      <!-- curtains -->
-      <path d="M36 104 Q58 220 44 418 L72 418 Q66 250 74 118 Q52 104 36 104Z" fill="#5e2430"/>
-      <path d="M172 104 Q150 220 164 418 L136 418 Q142 250 134 118 Q156 104 172 104Z" fill="#5e2430"/>
-      <path d="M48 130 Q58 260 52 400 M160 130 Q150 260 156 400" stroke="#7c3442" stroke-width="4" fill="none" opacity=".8"/>
-      <rect x="30" y="96" width="148" height="9" rx="4" fill="url(#brassG)"/>
-      <circle cx="28" cy="100" r="8" fill="url(#brassG)"/><circle cx="180" cy="100" r="8" fill="url(#brassG)"/>
-    </g>
-
-    <!-- ===== bookshelf + glass cabinet ===== -->
-    <g>
-      <ellipse cx="318" cy="528" rx="128" ry="14" fill="#000" opacity=".45" filter="url(#soft2)"/>
-      <rect x="206" y="118" width="224" height="404" rx="6" fill="url(#woodD)"/>
-      <rect x="206" y="118" width="224" height="404" rx="6" fill="none" stroke="#1d1106" stroke-width="3"/>
-      <path d="M196 122 L318 92 L440 122 L440 136 L196 136Z" fill="url(#woodG)"/>
-      <circle cx="318" cy="108" r="10" fill="url(#brassG)"/>
-      <rect x="220" y="140" width="196" height="248" fill="#170e05"/>
-      <g id="shelfBooks"></g>
-      <g fill="url(#woodG)"><rect x="216" y="216" width="204" height="9"/><rect x="216" y="292" width="204" height="9"/>
-      <rect x="216" y="368" width="204" height="9"/></g>
-      <!-- cabinet -->
-      <rect x="220" y="392" width="196" height="116" fill="#1d1207"/>
-      <g id="cabinetGlass">
-        <rect x="230" y="402" width="84" height="96" fill="#9fc4d8" opacity=".16"/>
-        <rect x="322" y="402" width="84" height="96" fill="#9fc4d8" opacity=".16"/>
-        <path d="M238 492 L292 406 L312 406 L258 492Z M330 492 L384 406 L398 406 L344 492Z" fill="#ffffff" opacity=".07"/>
-        <!-- silhouettes inside: decanter, envelope, goblet -->
-        <path d="M258 486 q-13-4-13-20 q0-13 9-19 l0-15 8 0 0 15 q9 6 9 19 q0 16-13 20Z" fill="#7a4a1e" opacity=".85"/>
-        <rect x="336" y="452" width="56" height="38" rx="3" fill="#e8d5a8" transform="rotate(-5 364 471)"/>
-        <path d="M338 454 L364 474 L390 452" fill="none" stroke="#b08a42" stroke-width="3"/>
-        <circle cx="364" cy="478" r="7" fill="#8c2731"/>
-        <path d="M292 442 h22 l-3 20 q-8 7-16 0Z M301 462 l0 18 M292 484 h20" stroke="#c9a254" stroke-width="4" fill="#c9a254" fill-opacity=".35"/>
-      </g>
-      <rect x="220" y="392" width="196" height="116" fill="none" stroke="#54381f" stroke-width="7"/>
-      <line x1="318" y1="392" x2="318" y2="508" stroke="#54381f" stroke-width="7"/>
-      <circle cx="306" cy="452" r="6" fill="url(#brassG)"/><circle cx="330" cy="452" r="6" fill="url(#brassG)"/>
-      <g id="cabLock"><circle cx="318" cy="478" r="11" fill="url(#brassG)" stroke="#5e4212" stroke-width="2"/>
-      <circle cx="318" cy="475" r="3.4" fill="#241708"/><rect x="316.4" y="475" width="3.2" height="7" fill="#241708"/></g>
-    </g>
-
-    <!-- ===== painting: The Silent Hour ===== -->
-    <g>
-      <rect x="466" y="104" width="238" height="168" rx="5" fill="#3a2a10"/>
-      <rect x="466" y="104" width="238" height="168" rx="5" fill="none" stroke="url(#brassG)" stroke-width="7"/>
-      <rect x="478" y="116" width="214" height="144" fill="none" stroke="#8a6a2e" stroke-width="3"/>
-      <g clip-path="url(#paintClip)">
-        <rect x="486" y="118" width="198" height="140" fill="url(#paintSky)"/>
-        <g id="paintStars" fill="#fff6da"></g>
-        <circle cx="636" cy="152" r="17" fill="#f6ecd0"/><circle cx="629" cy="146" r="3.4" fill="#ddd2ae"/>
-        <path d="M486 258 L486 214 Q540 188 592 210 Q640 192 684 214 L684 258Z" fill="#1c2b3a"/>
-        <path d="M486 258 L486 236 Q570 216 684 238 L684 258Z" fill="#12202c"/>
-        <!-- little house with lit windows + clock tower -->
-        <g><rect x="540" y="212" width="52" height="34" fill="#0e1a26"/>
-        <path d="M534 214 L566 192 L598 214Z" fill="#08121c"/>
-        <rect x="600" y="188" width="17" height="58" fill="#0e1a26"/><path d="M597 190 L608 172 L620 190Z" fill="#08121c"/>
-        <circle cx="608" cy="202" r="7" fill="#f2e3c2"/>
-        <path d="M608 202 L608 196 M608 202 L604 205" stroke="#241708" stroke-width="1.8"/>
-        <rect x="550" y="224" width="8" height="10" fill="#ffd98a"/><rect x="566" y="224" width="8" height="10" fill="#ffd98a"/>
-        <rect x="550" y="238" width="8" height="8" fill="#ffb35c"/><rect x="575" y="238" width="8" height="8" fill="#ffd98a"/></g>
-        <path d="M500 258 q6-26-4-40 M512 258 q-2-22 8-34 M660 258 q4-24-6-38" stroke="#0a1826" stroke-width="6" fill="none"/>
-        <rect x="486" y="118" width="198" height="140" fill="#ffe9b0" opacity=".05"/>
-      </g>
-      <rect x="540" y="262" width="90" height="15" rx="3" fill="url(#brassG)"/>
-      <text x="585" y="273.5" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="#3a2a10" font-family="Georgia,serif">THE SILENT HOUR</text>
-      <ellipse cx="585" cy="188" rx="150" ry="105" fill="url(#lampGlow)" opacity=".35"/>
-    </g>
-
-    <!-- ===== fireplace ===== -->
-    <g>
-      <ellipse cx="585" cy="530" rx="150" ry="15" fill="#000" opacity=".5" filter="url(#soft2)"/>
-      <ellipse class="glowPulse" cx="585" cy="440" rx="235" ry="150" fill="url(#fireGlow)"/>
-      <rect x="470" y="330" width="230" height="196" fill="url(#stone)"/>
-      <rect x="470" y="330" width="230" height="196" fill="none" stroke="#2e2820" stroke-width="3"/>
-      <rect x="456" y="312" width="258" height="22" rx="4" fill="url(#woodG)"/>
-      <rect x="456" y="312" width="258" height="6" fill="#8a653c"/>
-      <!-- mantel dressing: candlesticks, vase, tiny portrait -->
-      <g stroke="url(#brassG)" stroke-width="4"><path d="M492 312 v-26 M678 312 v-26"/></g>
-      <rect x="488" y="262" width="8" height="26" fill="#f2e8d2"/><rect x="674" y="262" width="8" height="26" fill="#f2e8d2"/>
-      <ellipse class="flame flame2" cx="492" cy="254" rx="5" ry="10" fill="#ffcf7a"/>
-      <ellipse class="flame flame3" cx="678" cy="254" rx="5" ry="10" fill="#ffcf7a"/>
-      <ellipse cx="492" cy="256" rx="26" ry="26" fill="url(#lampGlow)"/><ellipse cx="678" cy="256" rx="26" ry="26" fill="url(#lampGlow)"/>
-      <path d="M576 312 q-12-16-4-30 q3-6 13-6 q10 0 13 6 q8 14-4 30Z" fill="#2e5a6b"/>
-      <path d="M585 282 q-12-13-22-16 M585 282 q2-16-5-24 M585 282 q12-12 22-14" stroke="#3f7a52" stroke-width="3.5" fill="none"/>
-      <circle cx="562" cy="264" r="6.5" fill="#a83a4a"/><circle cx="580" cy="256" r="7.5" fill="#c4505f"/><circle cx="608" cy="266" r="6.5" fill="#a83a4a"/>
-      <rect x="620" y="282" width="34" height="30" fill="#241708" stroke="url(#brassG)" stroke-width="3"/>
-      <circle cx="637" cy="294" r="7" fill="#d9b48c"/><path d="M627 312 q10-10 20 0Z" fill="#33465e"/>
-      <!-- firebox -->
-      <path d="M512 526 L512 402 Q512 362 585 362 Q658 362 658 402 L658 526Z" fill="#120a06"/>
-      <path d="M512 526 L512 402 Q512 362 585 362 Q658 362 658 402 L658 526" fill="none" stroke="#241a10" stroke-width="8"/>
-      <ellipse cx="585" cy="508" rx="66" ry="20" fill="#ff8a3c" opacity=".55" filter="url(#soft2)"/>
-      <g><rect x="528" y="496" width="104" height="17" rx="8" fill="#3a2210" transform="rotate(-6 580 504)"/>
-      <rect x="540" y="482" width="92" height="15" rx="7" fill="#4c2c14" transform="rotate(8 586 490)"/>
-      <circle cx="534" cy="502" r="8" fill="#8a653c"/><circle cx="626" cy="486" r="7" fill="#8a653c"/></g>
-      <g style="transform-box:fill-box">
-        <path class="flame" d="M585 512 C548 470 556 428 578 396 C584 428 596 438 592 470 C610 440 604 414 598 392 C632 436 626 486 585 512Z" fill="#f07a26" opacity=".92"/>
-        <path class="flame flame2" d="M585 510 C562 478 566 448 582 424 C588 448 598 454 594 476 C606 456 602 436 598 422 C618 456 614 492 585 510Z" fill="#ffb35c"/>
-        <path class="flame flame3" d="M586 508 C572 486 576 464 586 448 C594 466 600 478 596 494 C592 504 590 506 586 508Z" fill="#ffe9a8"/>
-      </g>
-      <g fill="#ffd98a"><circle class="dust" cx="560" cy="430" r="2.2"/><circle class="dust" cx="606" cy="452" r="1.8" style="animation-delay:-3s"/>
-      <circle class="dust" cx="586" cy="410" r="1.6" style="animation-delay:-6s"/></g>
-      <rect x="492" y="520" width="186" height="10" fill="#3c362c"/>
-      <!-- fire tools + log basket -->
-      <path d="M688 526 L700 428 M700 428 q10-4 12 8" stroke="#1c2129" stroke-width="5" fill="none"/>
-      <path d="M442 526 l8-44 h52 l8 44Z" fill="#6b4a2c"/><path d="M448 500 h56 M452 514 h48" stroke="#3a2614" stroke-width="4"/>
-      <rect x="458" y="462" width="12" height="34" rx="5" fill="#4c2c14" transform="rotate(-14 464 479)"/>
-      <rect x="480" y="458" width="12" height="38" rx="5" fill="#5d3a1e" transform="rotate(10 486 477)"/>
-    </g>
-
-    <!-- ===== grandfather clock (stopped 11:47) ===== -->
-    <g>
-      <ellipse cx="764" cy="530" rx="56" ry="11" fill="#000" opacity=".5" filter="url(#soft2)"/>
-      <rect x="726" y="128" width="76" height="398" rx="8" fill="url(#woodD)"/>
-      <path d="M720 134 Q764 96 808 134 L808 150 L720 150Z" fill="url(#woodG)"/>
-      <circle cx="764" cy="112" r="9" fill="url(#brassG)"/>
-      <rect x="726" y="128" width="76" height="398" rx="8" fill="none" stroke="#1d1106" stroke-width="3"/>
-      <circle cx="764" cy="196" r="42" fill="url(#brassG)"/>
-      <circle cx="764" cy="196" r="36" fill="#f2e6c8"/>
-      <circle cx="764" cy="196" r="36" fill="none" stroke="#8a6a2e" stroke-width="2"/>
-      <g id="clockTicks" stroke="#4a3418" stroke-width="2.4"></g>
-      <g font-family="Georgia,serif" font-size="12" fill="#4a3418" text-anchor="middle">
-        <text x="764" y="173">XII</text><text x="793" y="200">III</text><text x="764" y="228">VI</text><text x="735" y="200">IX</text></g>
-      <!-- hands: 11:47 -->
-      <line x1="764" y1="196" x2="751" y2="176" stroke="#241708" stroke-width="5" stroke-linecap="round"/>
-      <line x1="764" y1="196" x2="738" y2="186" stroke="#241708" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="764" cy="196" r="4.6" fill="url(#brassG)" stroke="#5e4212"/>
-      <rect x="740" y="252" width="48" height="196" rx="22" fill="#9fc4d8" opacity=".13"/>
-      <rect x="740" y="252" width="48" height="196" rx="22" fill="none" stroke="#54381f" stroke-width="5"/>
-      <g transform="rotate(2.5 764 262)"><line x1="764" y1="262" x2="764" y2="404" stroke="url(#brassG)" stroke-width="4"/>
-      <circle cx="764" cy="414" r="15" fill="url(#brassG)" stroke="#7d5c24" stroke-width="2"/></g>
-      <path d="M748 440 L758 300 L766 300 L756 440Z" fill="#fff" opacity=".06"/>
-      <rect x="718" y="500" width="92" height="28" rx="5" fill="url(#woodG)"/>
-      <rect x="735" y="462" width="58" height="15" rx="3" fill="url(#brassG)"/>
-      <text x="764" y="473.5" text-anchor="middle" font-size="8.6" letter-spacing=".6" fill="#3a2a10" font-family="Georgia,serif">EST · 1897</text>
-    </g>
-
-    <!-- ===== safe ===== -->
-    <g>
-      <ellipse cx="878" cy="532" rx="82" ry="13" fill="#000" opacity=".55" filter="url(#soft2)"/>
-      <rect x="812" y="512" width="132" height="18" rx="4" fill="url(#woodD)"/>
-      <rect x="818" y="362" width="120" height="154" rx="12" fill="url(#steelG)"/>
-      <rect x="818" y="362" width="120" height="154" rx="12" fill="none" stroke="#5b6a78" stroke-width="3"/>
-      <rect x="830" y="374" width="96" height="130" rx="9" fill="none" stroke="#0e141c" stroke-width="3"/>
-      <rect x="830" y="374" width="96" height="130" rx="9" fill="none" stroke="#6d7b89" stroke-width="1.4" opacity=".7"/>
-      <text x="878" y="394" text-anchor="middle" font-size="10" letter-spacing="3" fill="#c8d4df" font-family="Georgia,serif">ARGENT</text>
-      <g id="safeWheel" style="transform-origin:856px 446px">
-        <circle cx="856" cy="446" r="27" fill="none" stroke="#8b98a6" stroke-width="7"/>
-        <path d="M856 422 v48 M832 446 h48" stroke="#8b98a6" stroke-width="6"/>
-        <circle cx="856" cy="446" r="9" fill="url(#brassG)"/>
-      </g>
-      <!-- keypad -->
-      <rect x="892" y="406" width="34" height="66" rx="5" fill="#10161f" stroke="#4a5866" stroke-width="2"/>
-      <rect x="897" y="411" width="24" height="11" rx="2" fill="#0d2a16"/>
-      <circle id="safeLed" cx="909" cy="416.5" r="3" fill="#e05a4a"/>
-      <g id="miniKeys" fill="#39434e" stroke="#5b6a78"></g>
-      <g fill="#d8e2ec"><circle cx="830" cy="374" r="4"/><circle cx="926" cy="374" r="4"/>
-      <circle cx="830" cy="504" r="4"/><circle cx="926" cy="504" r="4"/></g>
-      <path d="M826 370 L900 370 L850 510 L826 510Z" fill="#fff" opacity=".05"/>
-      <!-- books + globe beside safe -->
-      <g><rect x="940" y="492" width="40" height="11" fill="#5e2430"/><rect x="944" y="480" width="34" height="11" fill="#274156"/>
-      <rect x="948" y="468" width="28" height="11" fill="#6b5a24"/></g>
-    </g>
-
-    <!-- ===== door with three locks ===== -->
-    <g>
-      <ellipse cx="1032" cy="530" rx="84" ry="13" fill="#000" opacity=".5" filter="url(#soft2)"/>
-      <rect x="956" y="104" width="152" height="424" fill="#1d1106"/>
-      <path d="M948 110 L1032 76 L1116 110 L1116 126 L948 126Z" fill="url(#woodG)"/>
-      <g id="doorSlab">
-        <rect x="968" y="118" width="128" height="410" fill="url(#woodG)"/>
-        <g id="doorGrain" stroke="#3a2614" stroke-opacity=".5" stroke-width="2"></g>
-        <g fill="none" stroke="#2c1c0e" stroke-width="4">
-          <rect x="984" y="138" width="96" height="104" rx="6"/><rect x="984" y="262" width="96" height="104" rx="6"/>
-          <rect x="984" y="386" width="96" height="112" rx="6"/></g>
-        <g fill="none" stroke="#8a653c" stroke-width="2" opacity=".8">
-          <rect x="990" y="144" width="84" height="92" rx="5"/><rect x="990" y="268" width="84" height="92" rx="5"/>
-          <rect x="990" y="392" width="84" height="100" rx="5"/></g>
-        <rect x="968" y="118" width="128" height="410" fill="none" stroke="#241708" stroke-width="4"/>
-      </g>
-      <g id="doorLight" opacity="0"><rect x="1096" y="118" width="7" height="410" fill="#ffe9b0"/>
-        <polygon points="1103,130 1180,200 1180,500 1103,520" fill="#ffe9b0" opacity=".22" filter="url(#soft)"/></g>
-      <!-- three locks on the left stile -->
-      <g id="lockIcons"></g>
-      <g><circle cx="1070" cy="330" r="14" fill="url(#brassG)" stroke="#5e4212" stroke-width="2"/>
-      <rect x="1066" y="323" width="38" height="12" rx="6" fill="url(#brassG)" stroke="#5e4212" stroke-width="1.6"/>
-      <circle cx="1070" cy="330" r="4.6" fill="#5e4212"/></g>
-      <rect x="1002" y="128" width="60" height="17" rx="3" fill="url(#brassG)"/>
-      <text x="1032" y="140.5" text-anchor="middle" font-size="10.5" letter-spacing="2.5" fill="#3a2a10" font-family="Georgia,serif">STUDY</text>
-    </g>
-
-    <!-- wall sconces -->
-    <g><ellipse cx="818" cy="196" rx="52" ry="62" fill="url(#lampGlow)" opacity=".65"/>
-    <path d="M818 232 v-30 M804 202 h28" stroke="url(#brassG)" stroke-width="4"/>
-    <path d="M802 202 L810 176 h16 l8 26Z" fill="#f3d894" opacity=".92"/></g>
-    <!-- small framed prints on right wall -->
-    <g transform="skewY(4)"><rect x="1140" y="150" width="86" height="110" fill="#241708" stroke="url(#brassG)" stroke-width="4"/>
-    <rect x="1150" y="160" width="66" height="90" fill="#1b2f52"/><circle cx="1196" cy="184" r="11" fill="#f6ecd0"/><circle cx="1166" cy="178" r="1.8" fill="#fff3cf"/><circle cx="1180" cy="196" r="1.5" fill="#fff3cf"/><path d="M1150 250 L1150 224 Q1172 208 1192 220 Q1206 212 1216 222 L1216 250Z" fill="#12202c"/><rect x="1174" y="226" width="7" height="9" fill="#ffd98a"/></g>
-
-    <!-- ===== rug ===== -->
-    <g>
-      <polygon points="430,592 952,592 1064,706 318,706" fill="url(#rugG)"/>
-      <g clip-path="url(#rugClip)">
-        <polygon points="452,602 930,602 1028,700 354,700" fill="none" stroke="#d8b36a" stroke-width="3" opacity=".75"/>
-        <polygon points="478,612 904,612 986,694 396,694" fill="none" stroke="#e8d5a8" stroke-width="2" opacity=".5"/>
-        <g id="rugPattern" fill="none" stroke="#e8c98a" stroke-opacity=".4" stroke-width="2"></g>
-        <ellipse cx="691" cy="650" rx="150" ry="34" fill="none" stroke="#d8b36a" stroke-width="3" opacity=".8"/>
-        <ellipse cx="691" cy="650" rx="96" ry="21" fill="none" stroke="#e8d5a8" stroke-width="2" opacity=".65"/>
-        <path d="M691 622 l26 28 -26 28 -26-28Z" fill="none" stroke="#d8b36a" stroke-width="2.6" opacity=".85"/>
-        <ellipse cx="691" cy="650" rx="300" ry="52" fill="#ffb35c" opacity=".08" filter="url(#soft)"/>
-      </g>
-      <polygon points="430,592 952,592 1064,706 318,706" fill="none" stroke="#2c0f14" stroke-width="4"/>
-    </g>
-
-    <!-- sleeping cat on the rug -->
-    <g opacity=".96">
-      <ellipse cx="858" cy="664" rx="52" ry="13" fill="#000" opacity=".4" filter="url(#soft2)"/>
-      <path d="M812 660 q6-26 46-26 q42 0 48 22 q3 14-16 16 l-62 0 q-18-2-16-12Z" fill="#2b2f38"/>
-      <circle cx="902" cy="648" r="17" fill="#343945"/>
-      <path d="M890 636 l-3-13 12 7 M906 634 l4-12 9 10" fill="#343945"/>
-      <path d="M894 648 q4 3 8 0 M908 648 q4 3 8 0" stroke="#14181f" stroke-width="2" fill="none"/>
-      <path d="M812 658 q-24 4-30-12" stroke="#2b2f38" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <path d="M836 640 q20-6 40 0 M832 652 q24-6 48 0" stroke="#454c5c" stroke-width="3" fill="none" opacity=".7"/>
-    </g>
-
-    <!-- ===== armchair + side table ===== -->
-    <g>
-      <ellipse cx="138" cy="652" rx="104" ry="15" fill="#000" opacity=".55" filter="url(#soft2)"/>
-      <path d="M62 650 L62 520 Q62 452 138 452 Q214 452 214 520 L214 650 L186 650 L186 566 L90 566 L90 650Z" fill="url(#velvetG)"/>
-      <path d="M84 560 L84 516 Q84 472 138 472 Q192 472 192 516 L192 560Z" fill="#1d4a3a"/>
-      <g fill="#123528"><circle cx="112" cy="502" r="4"/><circle cx="138" cy="494" r="4"/><circle cx="164" cy="502" r="4"/>
-      <circle cx="112" cy="530" r="4"/><circle cx="138" cy="524" r="4"/><circle cx="164" cy="530" r="4"/></g>
-      <rect x="88" y="556" width="100" height="34" rx="13" fill="#35755c"/>
-      <path d="M52 650 L52 556 Q52 528 80 530 Q98 532 96 560 L94 650Z" fill="#265c47"/>
-      <path d="M224 650 L224 556 Q224 528 196 530 Q178 532 180 560 L182 650Z" fill="#265c47"/>
-      <path d="M52 556 Q52 528 80 530 M224 556 Q224 528 196 530" stroke="#4c9a7c" stroke-width="4" fill="none"/>
-      <rect x="116" y="516" width="46" height="40" rx="9" fill="#7c2d35" transform="rotate(-7 139 536)"/>
-      <rect x="121" y="521" width="36" height="30" rx="7" fill="none" stroke="#d8b36a" stroke-width="2.2" opacity=".85" transform="rotate(-7 139 536)"/><circle cx="139" cy="536" r="3.6" fill="#d8b36a"/>
-      <path d="M70 650 l-6 22 M206 650 l6 22" stroke="#241708" stroke-width="8"/>
-      <!-- side table, teacup, open book -->
-      <ellipse cx="272" cy="660" rx="46" ry="9" fill="#000" opacity=".5" filter="url(#soft2)"/>
-      <ellipse cx="272" cy="566" rx="48" ry="12" fill="url(#woodG)"/>
-      <path d="M272 578 v74 M240 652 q32-12 64 0" stroke="#3a2614" stroke-width="7" fill="none"/>
-      <path d="M238 558 q17-9 34 0 q17-9 34 0 l0 12 q-17-8-34 0 q-17-8-34 0Z" fill="#f2e6c8"/>
-      <path d="M272 550 v20" stroke="#c9b183" stroke-width="2"/>
-      <path d="M292 548 h20 l-3 12 h-14Z" fill="#e8eef2"/><path d="M312 551 q10 2 0 8" stroke="#e8eef2" stroke-width="3" fill="none"/>
-      <path d="M298 542 q3-6 0-11 M306 542 q3-6 0-11" stroke="#cfe4ff" stroke-width="2.2" fill="none" opacity=".65"/>
-    </g>
-
-    <!-- ===== desk with lamp + drawer (foreground) ===== -->
-    <g>
-      <ellipse cx="452" cy="664" rx="212" ry="18" fill="#000" opacity=".6" filter="url(#soft2)"/>
-      <ellipse class="glowPulse" cx="372" cy="478" rx="190" ry="130" fill="url(#lampGlow)"/>
-      <!-- chair back behind desk -->
-      <path d="M470 560 L470 478 Q470 448 512 448 Q554 448 554 478 L554 560Z" fill="#3a2413"/>
-      <path d="M484 552 L484 486 Q484 462 512 462 Q540 462 540 486 L540 552Z" fill="#54381f"/>
-      <!-- desk body -->
-      <polygon points="262,556 642,556 676,592 228,592" fill="#7a5636"/>
-      <polygon points="262,556 642,556 676,592 228,592" fill="none" stroke="#2c1c0e" stroke-width="3"/>
-      <path d="M300 566 L610 566 M330 578 L640 578" stroke="#54381f" stroke-width="2.4" opacity=".7"/>
-      <rect x="252" y="592" width="400" height="66" fill="url(#woodG)"/>
-      <rect x="252" y="592" width="400" height="66" fill="none" stroke="#241708" stroke-width="3"/>
-      <!-- drawer (hotspot) -->
-      <g id="drawerFront">
-        <rect x="392" y="602" width="190" height="46" rx="5" fill="#654627" stroke="#2c1c0e" stroke-width="3"/>
-        <rect x="402" y="609" width="170" height="32" rx="4" fill="none" stroke="#8a653c" stroke-width="2"/>
-        <path d="M462 618 h50 M462 618 q25 16 50 0" stroke="url(#brassG)" stroke-width="5" fill="none"/>
-        <circle cx="462" cy="618" r="5" fill="url(#brassG)"/><circle cx="512" cy="618" r="5" fill="url(#brassG)"/>
-        <circle cx="487" cy="610" r="4" fill="#241708"/>
-      </g>
-      <rect x="272" y="604" width="96" height="42" rx="5" fill="#5d3f22" stroke="#2c1c0e" stroke-width="3"/>
-      <circle cx="320" cy="625" r="6" fill="url(#brassG)"/>
-      <rect x="602" y="604" width="34" height="42" rx="5" fill="#5d3f22" stroke="#2c1c0e" stroke-width="3"/>
-      <path d="M266 658 l-8 26 M638 658 l8 26" stroke="#241708" stroke-width="10"/>
-      <!-- banker's lamp -->
-      <ellipse cx="352" cy="556" rx="30" ry="7" fill="#1d2b22"/>
-      <path d="M352 556 q-6-46 12-70" stroke="#c9a254" stroke-width="7" fill="none"/><circle cx="364" cy="488" r="7" fill="url(#brassG)"/>
-      <path d="M326 494 Q368 450 412 488 Q416 508 396 513 L340 513 Q320 510 326 494Z" fill="#237a52"/><path d="M340 486 Q368 460 398 484" stroke="#57c48d" stroke-width="5" fill="none" opacity=".8"/>
-      <path d="M322 492 Q366 452 414 486" fill="none" stroke="#3fae7c" stroke-width="4"/>
-      <ellipse cx="368" cy="514" rx="42" ry="9" fill="#ffe9a8"/>
-      <polygon points="336,516 402,516 448,592 300,592" fill="#ffdf9a" opacity=".16" filter="url(#soft)"/>
-      <!-- papers, ink, quill, books, magnifier -->
-      <g transform="rotate(-4 500 572)"><rect x="452" y="556" width="96" height="34" rx="3" fill="#f2e6c8"/>
-      <path d="M462 566 h76 M462 574 h64 M462 582 h70" stroke="#9a8256" stroke-width="2.2"/></g>
-      <rect x="566" y="560" width="20" height="24" rx="3" fill="#141c26"/><rect x="570" y="553" width="12" height="9" fill="url(#brassG)"/>
-      <path d="M578 556 q26-30 44-34 q-6 24-30 38Z" fill="#eef2f4" opacity=".92"/>
-      <g><rect x="596" y="578" width="52" height="12" fill="#5e2430"/><rect x="600" y="566" width="46" height="12" fill="#274156"/>
-      <rect x="606" y="554" width="36" height="12" fill="#6b5a24"/></g>
-      <circle cx="440" cy="580" r="13" fill="#cfe4ff" opacity=".28" stroke="url(#brassG)" stroke-width="4"/>
-      <path d="M450 590 l16 12" stroke="#5e4212" stroke-width="6" stroke-linecap="round"/>
-    </g>
-
-    <!-- plant right foreground -->
-    <g>
-      <ellipse cx="1196" cy="664" rx="66" ry="13" fill="#000" opacity=".55" filter="url(#soft2)"/>
-      <path d="M1164 664 L1174 592 h52 l10 72Z" fill="#6e3a2a"/>
-      <path d="M1170 616 h60 M1174 640 h52" stroke="#4c261a" stroke-width="4"/>
-      <g stroke="#245c3e" stroke-width="5.5" fill="none" stroke-linecap="round">
-        <path d="M1200 596 q-38-52-74-58"/><path d="M1200 596 q-16-72-48-96"/><path d="M1200 596 q4-80-16-118"/>
-        <path d="M1200 596 q28-66 62-84"/><path d="M1200 596 q44-40 72-38"/></g>
-      <g fill="#276647">
-        <ellipse cx="1124" cy="534" rx="22" ry="10" transform="rotate(-32 1124 534)"/>
-        <ellipse cx="1150" cy="496" rx="24" ry="11" transform="rotate(-52 1150 496)"/>
-        <ellipse cx="1182" cy="472" rx="24" ry="11" transform="rotate(-78 1182 472)"/>
-        <ellipse cx="1264" cy="508" rx="23" ry="11" transform="rotate(-38 1264 508)"/>
-        <ellipse cx="1274" cy="556" rx="21" ry="10" transform="rotate(-12 1274 556)"/><ellipse cx="1168" cy="520" rx="17" ry="8" fill="#3f8a5f" transform="rotate(-40 1168 520)"/><ellipse cx="1226" cy="486" rx="18" ry="9" fill="#3f8a5f" transform="rotate(-58 1226 486)"/><ellipse cx="1248" cy="540" rx="16" ry="8" fill="#357a55" transform="rotate(-24 1248 540)"/></g>
-    </g>
-
-    <g id="dustMotes" fill="#ffe9b0"></g>
-  </svg>
+  <img id="roomArt" src="art/room.jpg" alt="Victorian study at night"><div class="fx fxMoon"></div><div class="fx fxFire"></div><div class="fx fxLamp"></div><div id="lockIcons"></div>
   <div class="vignette"></div><div class="grain"></div>
 
   <!-- hotspots injected by JS -->
@@ -687,7 +302,7 @@
         <span><b>H</b> hint</span><span><b>P</b> pause</span><span><b>R</b> restart</span><span><b>M</b> sound</span>
       </div>
       <button class="btn" id="btnBegin">Begin the escape →</button>
-      <div class="locksLine"><span>🔒 Three locks</span><span>🗝 Two hidden keys</span><span>🕰 One stopped clock</span></div>
+      <div class="locksLine"><span>Three locks</span><span>Two hidden keys</span><span>One stopped clock</span></div>
     </div>
   </section>
 
@@ -734,7 +349,7 @@
   <!-- win -->
   <section class="overlay" id="winOv">
     <div class="card" style="width:min(640px,92%);text-align:center">
-      <div style="font-size:52px">🌅</div>
+      
       <h2>YOU ESCAPED</h2><div class="sub">The silent hour is over</div>
       <div class="stars" id="winStars">★★★</div>
       <p>The third lock sighs open. Cool dawn air, wet grass, and the whole
@@ -753,69 +368,14 @@
 'use strict';
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const NS=document.querySelector('#room').namespaceURI;
+const NS='http://www.w3.org/2000/svg';
 function el(name,attrs,parent){const n=document.createElementNS(NS,name);
   for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
 let seed=1897; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
 const pick=a=>a[Math.floor(rnd()*a.length)];
 
 /* ================= procedural room dressing ================= */
-(function dress(){
-  // parquet perspective lines
-  const p=$('#parquet');
-  for(let i=0;i<=26;i++){const x=168+i*(944/26);
-    el('line',{x1:x,y1:522,x2:x+(x-640)*0.62,y2:720},p);}
-  [538,560,588,622,664].forEach(y=>el('line',{x1:0,y1:y+ (y-522)*0.0,x2:1280,y2:y},p));
-  // wainscot panels
-  const w=$('#wainscot');
-  for(let i=0;i<8;i++)el('rect',{x:186+i*118,y:466,width:96,height:34,rx:4},w);
-  // window + painting stars
-  const ws=$('#winStars');
-  for(let i=0;i<42;i++)el('circle',{cx:52+rnd()*104,cy:118+rnd()*210,r:(0.7+rnd()*1.5).toFixed(1),opacity:(0.35+rnd()*0.65).toFixed(2)},ws);
-  const ps=$('#paintStars');
-  for(let i=0;i<30;i++)el('circle',{cx:492+rnd()*186,cy:124+rnd()*86,r:(0.7+rnd()*1.4).toFixed(1),opacity:(0.3+rnd()*0.7).toFixed(2)},ps);
-  // four bright stars in the painting (the clue, in plain sight)
-  [[516,142],[552,132],[596,146],[648,128]].forEach(([x,y])=>{
-    el('path',{d:`M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z`,
-      fill:'#fff3cf',opacity:.95},ps);});
-  // books on three shelves
-  const shelf=$('#shelfBooks'),cols=['#6e2b33','#274156','#2e5a44','#6b5a24','#4a2e5a','#7a4a1e','#33465e','#5e2430','#1f4a4a','#8a5a2b'];
-  [140,216,292].forEach(top=>{
-    let x=224;
-    while(x<404){
-      if(rnd()<0.12){ // leaning gap with a small vase / stack
-        el('rect',{x:x,y:top+52,width:30,height:9,fill:pick(cols)},shelf);
-        el('rect',{x:x+3,y:top+42,width:25,height:9,fill:pick(cols)},shelf);
-        x+=38;continue;}
-      const bw=9+rnd()*9,bh=52+rnd()*18,by=top+70-bh;
-      el('rect',{x:x.toFixed(1),y:by.toFixed(1),width:bw.toFixed(1),height:bh.toFixed(1),rx:2,fill:pick(cols)},shelf);
-      el('rect',{x:(x+1.5).toFixed(1),y:(by+6).toFixed(1),width:(bw-3).toFixed(1),height:2.4,fill:'#d8b36a',opacity:.75},shelf);
-      el('rect',{x:(x+1.5).toFixed(1),y:(by+bh-11).toFixed(1),width:(bw-3).toFixed(1),height:2.4,fill:'#d8b36a',opacity:.55},shelf);
-      x+=bw+1.6;
-    }});
-  // clock ticks
-  const ct=$('#clockTicks');
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?30:27;
-    el('line',{x1:764+Math.sin(a)*r1,y1:196-Math.cos(a)*r1,x2:764+Math.sin(a)*34,y2:196-Math.cos(a)*34,
-      'stroke-width':i%3?1.6:3},ct);}
-  // mini keypad keys on the room safe
-  const mk=$('#miniKeys');
-  for(let r=0;r<4;r++)for(let c=0;c<3;c++)
-    el('rect',{x:897+c*10,y:427+r*11,width:8,height:8.6,rx:2},mk);
-  // door grain
-  const dg=$('#doorGrain');
-  for(let i=0;i<9;i++){const x=978+i*13+rnd()*5;
-    el('path',{d:`M${x} 122 q${(rnd()*8-4).toFixed(1)} 200 0 402`,fill:'none'},dg);}
-  // rug diamonds
-  const rp=$('#rugPattern');
-  for(let i=0;i<7;i++){const x=470+i*74;
-    el('path',{d:`M${x} 628 l17 17 -17 17 -17-17Z`},rp);}
-  // dust motes in the moon shaft + lamplight
-  const dm=$('#dustMotes');
-  for(let i=0;i<26;i++){const c=el('circle',{cx:(90+rnd()*560).toFixed(0),cy:(150+rnd()*420).toFixed(0),
-    r:(1+rnd()*1.8).toFixed(1),opacity:(0.12+rnd()*0.4).toFixed(2),class:'dust'},dm);
-    c.style.animationDelay=(-rnd()*9)+'s';c.style.animationDuration=(7+rnd()*7)+'s';}
-})();
+/* art is painted; no procedural dressing */
 
 /* ================= icons ================= */
 const ICON={
@@ -834,14 +394,11 @@ const ICON={
 };
 function renderLocks(){
   const g=$('#lockIcons');g.innerHTML='';
-  [196,318,440].forEach((y,i)=>{
-    const open=state.locks[i];
-    const grp=el('g',{transform:`translate(962 ${y-24}) scale(0.78)`},g);
-    grp.innerHTML=ICON.lock(open).replace(/<\/?svg[^>]*>/g,'');
-    el('rect',{x:0,y:0,width:64,height:64,fill:'transparent'},grp);
+  [[90.2,36.5],[90.2,49.5],[90.2,62.5]].forEach(([x,y],i)=>{
+    const d=document.createElement('div');d.className='lk';
+    d.style.left=x+'%';d.style.top=y+'%';
+    d.innerHTML=ICON.lock(state.locks[i]);g.appendChild(d);
   });
-  $('#doorLight').setAttribute('opacity',state.locks.every(Boolean)?1:0);
-  const led=$('#safeLed'); if(led)led.setAttribute('fill',state.safeOpen?'#7fe89a':'#e05a4a');
 }
 
 /* ================= state ================= */
@@ -942,18 +499,16 @@ function clickItem(id){
 
 /* ================= hotspots ================= */
 const HOTSPOTS=[
- {id:'window', x:2.2,y:13, w:11.5,h:45,label:'Moonlit window'},
- {id:'books',  x:16.2,y:16.5,w:17.6,h:36,label:'Bookshelf'},
- {id:'cabinet',x:16.6,y:53, w:16.2,h:17.5,label:'Glass cabinet'},
- {id:'painting',x:35.6,y:13.5,w:19.4,h:25,label:'Painting — “The Silent Hour”'},
- {id:'fireplace',x:35.4,y:42.5,w:19.6,h:31,label:'Fireplace'},
- {id:'clock',  x:55.8,y:13.5,w:8,  h:60,label:'Grandfather clock'},
- {id:'safe',   x:63,  y:49, w:11.4,h:25,label:'Steel safe'},
- {id:'door',   x:74.2,y:12.5,w:13, h:61,label:'Door — three locks'},
- {id:'armchair',x:3,  y:61, w:15, h:30,label:'Armchair'},
- {id:'desk',   x:18.5,y:73, w:34, h:19,label:'Desk & drawer'},
- {id:'rug',    x:57,  y:84, w:25, h:13,label:'Rug & sleeping cat'},
- {id:'plant',  x:87.6,y:63, w:11, h:30,label:'Fern'},
+ {id:'window', x:0,y:5, w:16,h:58,label:'Moonlit window'},
+ {id:'cabinet',x:21.5,y:29,w:8.5,h:50,label:'Glass cabinet'},
+ {id:'books',  x:30.5,y:6,w:11,h:52,label:'Bookshelves'},
+ {id:'painting',x:42.5,y:7.5,w:18.5,h:37,label:'Painting — “The Silent Hour”'},
+ {id:'fireplace',x:40,y:47,w:21.5,h:38,label:'Fireplace'},
+ {id:'clock',  x:63,y:14,w:10.5,h:68,label:'Grandfather clock'},
+ {id:'safe',   x:75,y:71,w:9.5,h:19,label:'Steel safe'},
+ {id:'door',   x:86.5,y:7,w:13.5,h:84,label:'Door — three locks'},
+ {id:'desk',   x:0,y:66,w:38,h:34,label:'Desk & drawer'},
+ {id:'rug',    x:39,y:85,w:38,h:15,label:'Persian rug'},
 ];
 let kFocus=-1;
 function buildHotspots(){
@@ -980,113 +535,11 @@ function closeModal(){$('#modalOv').classList.remove('open');state.code='';}
 const modalOpen=()=>$('#modalOv').classList.contains('open');
 
 const ART={
- drawer:`<svg viewBox="0 0 420 300"><defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1">
-   <stop offset="0" stop-color="#7a5636"/><stop offset="1" stop-color="#3a2614"/></linearGradient>
-   <radialGradient id="dg" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
-   <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
-   <rect width="420" height="300" fill="#14100a"/>
-   <polygon points="40,70 380,70 420,120 0,120" fill="#8a653c"/>
-   <rect x="30" y="120" width="360" height="150" fill="url(#dw)"/>
-   <polygon points="70,150 350,150 380,205 40,205" fill="#241708"/>
-   <polygon points="70,150 350,150 380,205 40,205" fill="none" stroke="#54381f" stroke-width="5"/>
-   <rect x="88" y="158" width="110" height="36" rx="3" fill="#f2e6c8" transform="rotate(-3 143 176)"/>
-   <path d="M98 170 h88 M98 180 h72" stroke="#9a8256" stroke-width="3"/>
-   <circle cx="320" cy="176" r="17" fill="#8c2731"/><path d="M308 176 h24 M320 164 v24" stroke="#d8b36a" stroke-width="3"/>
-   <ellipse cx="238" cy="178" rx="86" ry="40" fill="url(#dg)"/>
-   <g transform="translate(196 148) rotate(18)"><g fill="none" stroke="#f3d894" stroke-width="8" stroke-linecap="round">
-     <circle cx="16" cy="16" r="14"/><path d="M26 26 L78 66 M64 56 l14-4 M52 46 l12-4"/></g></g>
-   <rect x="52" y="222" width="316" height="34" rx="5" fill="#654627" stroke="#2c1c0e" stroke-width="4"/>
-   <path d="M182 234 h56 M182 234 q28 18 56 0" stroke="#d8b36a" stroke-width="6" fill="none"/></svg>`,
- cabinet:open=>`<svg viewBox="0 0 420 320"><defs>
-   <linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d3f22"/><stop offset="1" stop-color="#2c1c0e"/></linearGradient>
-   <radialGradient id="cg" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
-   </defs>
-   <rect width="420" height="320" fill="#120b05"/>
-   <rect x="52" y="18" width="316" height="286" rx="6" fill="url(#cw)"/>
-   <rect x="52" y="18" width="316" height="286" rx="6" fill="none" stroke="#170e05" stroke-width="4"/>
-   <path d="M42 24 L210 2 L378 24 L378 38 L42 38Z" fill="#654627"/>
-   <rect x="70" y="40" width="280" height="248" fill="#1a1006"/>
-   <ellipse cx="210" cy="205" rx="150" ry="105" fill="url(#cg)"/>
-   <rect x="70" y="148" width="280" height="10" fill="#54381f"/>
-   <rect x="70" y="278" width="280" height="10" fill="#54381f"/>
-   <path d="M112 146 q-19-6-19-30 q0-19 13-27 l0-24 12 0 0 24 q13 8 13 27 q0 24-19 30Z" fill="#a86a28"/>
-   <path d="M100 108 q-4 20 4 34" stroke="#f3d894" stroke-width="4" fill="none" opacity=".8"/>
-   <rect x="106" y="58" width="12" height="9" rx="2" fill="#d8b36a"/>
-   ${[['#274156',150,96],['#6e2b33',176,86],['#2e5a44',200,100],['#6b5a24',224,90]].map(([c,x,h])=>
-     `<rect x="${x}" y="${148-h}" width="22" height="${h}" rx="2" fill="${c}"/><rect x="${x+3}" y="${156-h}" width="16" height="3" fill="#d8b36a" opacity=".8"/><rect x="${x+3}" y="134" width="16" height="3" fill="#d8b36a" opacity=".6"/>`).join('')}
-   <g stroke="#d8b36a" stroke-width="4" fill="#d8b36a" fill-opacity=".28">
-     <path d="M282 84 h40 l-6 34 q-14 11-28 0Z"/><path d="M302 118 v20 M286 142 h32" fill="none"/>
-     <path d="M318 96 h28 l-4 24 q-10 9-20 0Z"/><path d="M332 120 v16 M321 140 h22" fill="none"/></g>
-   <rect x="86" y="252" width="64" height="12" fill="#5e2430"/><rect x="92" y="240" width="54" height="12" fill="#274156"/>
-   <rect x="98" y="228" width="44" height="12" fill="#6b5a24"/>
-   <rect x="292" y="232" width="52" height="42" rx="4" fill="#4c331d" stroke="#d8b36a" stroke-width="2.5"/>
-   <path d="M292 248 h52" stroke="#d8b36a" stroke-width="2.5"/><circle cx="318" cy="254" r="5" fill="#d8b36a"/>
-   <path d="M196 278 l14-22 14 22Z" fill="#3a2614"/>
-   <g transform="rotate(-4 210 216)"><rect x="138" y="182" width="144" height="68" rx="4" fill="#f2e3c2"/>
-   <rect x="138" y="182" width="144" height="68" rx="4" fill="none" stroke="#b08a42" stroke-width="2.5"/>
-   <path d="M142 186 L210 228 L278 186" fill="none" stroke="#b08a42" stroke-width="4"/>
-   <circle cx="210" cy="234" r="14" fill="#8c2731"/><circle cx="210" cy="234" r="14" fill="none" stroke="#5e141c" stroke-width="2.5"/>
-   <text x="210" y="240" text-anchor="middle" font-size="16" fill="#f3c9a0" font-family="Georgia">S</text></g>
-   ${open?`<g><polygon points="70,40 22,66 22,308 70,288" fill="#9fc4d8" opacity=".16"/>
-           <polygon points="70,40 22,66 22,308 70,288" fill="none" stroke="#654627" stroke-width="8"/>
-           <polygon points="350,40 398,66 398,308 350,288" fill="#9fc4d8" opacity=".16"/>
-           <polygon points="350,40 398,66 398,308 350,288" fill="none" stroke="#654627" stroke-width="8"/>
-           <path d="M46 74 L46 296 M374 74 L374 296" stroke="#654627" stroke-width="5"/></g>`
-         :`<rect x="70" y="40" width="136" height="248" fill="#9fc4d8" opacity=".13" stroke="#654627" stroke-width="8"/>
-           <rect x="214" y="40" width="136" height="248" fill="#9fc4d8" opacity=".13" stroke="#654627" stroke-width="8"/>
-           <path d="M70 124 h136 M70 208 h136 M214 124 h136 M214 208 h136" stroke="#654627" stroke-width="5"/>
-           <path d="M88 278 L178 52 L204 52 L114 278Z M232 278 L322 52 L342 52 L252 278Z" fill="#fff" opacity=".07"/>
-           <circle cx="210" cy="196" r="18" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
-           <circle cx="210" cy="192" r="5.5" fill="#241708"/><rect x="207.4" y="192" width="5.2" height="12" fill="#241708"/>`}
-   </svg>`,
- painting:`<svg viewBox="0 0 440 310"><defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1">
-   <stop offset="0" stop-color="#1b2f52"/><stop offset=".62" stop-color="#4a4a6e"/><stop offset="1" stop-color="#c98a4b"/>
-   </linearGradient></defs>
-   <rect width="440" height="310" fill="#3a2a10"/><rect x="10" y="10" width="420" height="290" fill="none" stroke="#d8b36a" stroke-width="7"/>
-   <rect x="24" y="24" width="392" height="262" fill="url(#ps)"/>
-   ${[[70,66],[140,50],[238,72],[330,46],[104,104],[292,102],[380,92],[196,40]].map(([x,y])=>
-     `<path d="M${x} ${y-10} L${x+3} ${y-3} L${x+10} ${y} L${x+3} ${y+3} L${x} ${y+10} L${x-3} ${y+3} L${x-10} ${y} L${x-3} ${y-3}Z" fill="#fff3cf"/>`).join('')}
-   <circle cx="362" cy="78" r="26" fill="#f6ecd0"/><circle cx="352" cy="68" r="5" fill="#ddd2ae"/>
-   <path d="M24 286 L24 216 Q140 176 250 208 Q350 182 416 216 L416 286Z" fill="#1c2b3a"/>
-   <path d="M24 286 L24 252 Q220 222 416 254 L416 286Z" fill="#12202c"/>
-   <rect x="158" y="204" width="88" height="56" fill="#0e1a26"/><path d="M148 206 L202 168 L256 206Z" fill="#08121c"/>
-   <rect x="258" y="158" width="30" height="102" fill="#0e1a26"/><path d="M252 160 L273 128 L294 160Z" fill="#08121c"/>
-   <circle cx="273" cy="182" r="12" fill="#f2e3c2"/><path d="M273 182 L273 173 M273 182 L267 187" stroke="#241708" stroke-width="3"/>
-   <rect x="176" y="222" width="14" height="17" fill="#ffd98a"/><rect x="204" y="222" width="14" height="17" fill="#ffd98a"/>
-   <rect x="176" y="246" width="14" height="14" fill="#ffb35c"/><rect x="212" y="246" width="14" height="14" fill="#ffd98a"/>
-   <path d="M58 286 q8-44-6-68 M84 286 q-3-38 14-58 M376 286 q6-40-10-64" stroke="#0a1826" stroke-width="9" fill="none"/>
-   <rect x="160" y="288" width="120" height="17" rx="3" fill="#d8b36a"/>
-   <text x="220" y="300.5" text-anchor="middle" font-size="12" letter-spacing="2" fill="#3a2a10" font-family="Georgia">THE SILENT HOUR</text></svg>`,
- clock:`<svg viewBox="0 0 340 340"><rect width="340" height="340" fill="#141a22"/>
-   <circle cx="170" cy="170" r="148" fill="#3a2614"/><circle cx="170" cy="170" r="136" fill="#d8b36a"/>
-   <circle cx="170" cy="170" r="124" fill="#f2e6c8"/>
-   ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=i%3?104:96;
-     return `<line x1="${170+Math.sin(a)*r1}" y1="${170-Math.cos(a)*r1}" x2="${170+Math.sin(a)*116}" y2="${170-Math.cos(a)*116}" stroke="#4a3418" stroke-width="${i%3?3:6}"/>`;}).join('')}
-   <g font-family="Georgia" font-size="27" fill="#4a3418" text-anchor="middle">
-     <text x="170" y="86">XII</text><text x="262" y="180">III</text><text x="170" y="272">VI</text><text x="78" y="180">IX</text></g>
-   <line x1="170" y1="170" x2="138" y2="112" stroke="#241708" stroke-width="11" stroke-linecap="round"/>
-   <line x1="170" y1="170" x2="82" y2="138" stroke="#241708" stroke-width="8" stroke-linecap="round"/>
-   <circle cx="170" cy="170" r="12" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
-   <text x="170" y="232" text-anchor="middle" font-size="15" letter-spacing="4" fill="#8a6a2e" font-family="Georgia">EST · 1897</text></svg>`,
- door:`<svg viewBox="0 0 360 402"><defs>
-   <linearGradient id="dr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#654627"/><stop offset=".5" stop-color="#54381f"/><stop offset="1" stop-color="#3f2a15"/></linearGradient>
-   <radialGradient id="dl" cx=".88" cy=".5" r=".7"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
-   </defs>
-   <rect width="360" height="402" fill="#1d1106"/>
-   <rect x="30" y="12" width="300" height="382" fill="url(#dr)"/>
-   ${[0,1,2,3,4,5,6].map(i=>`<path d="M${58+i*42} 16 q${i%2?7:-7} 190 0 374" stroke="#2c1c0e" stroke-opacity=".5" stroke-width="3" fill="none"/>`).join('')}
-   <g fill="none" stroke="#241708" stroke-width="6"><rect x="62" y="40" width="236" height="92" rx="8"/>
-   <rect x="62" y="152" width="236" height="92" rx="8"/><rect x="62" y="264" width="236" height="104" rx="8"/></g>
-   <g fill="none" stroke="#9a7440" stroke-width="3"><rect x="72" y="50" width="216" height="72" rx="7"/>
-   <rect x="72" y="162" width="216" height="72" rx="7"/><rect x="72" y="274" width="216" height="84" rx="7"/></g>
-   <rect x="30" y="12" width="300" height="382" fill="url(#dl)"/>
-   <rect x="30" y="12" width="300" height="382" fill="none" stroke="#170e05" stroke-width="6"/>
-   <rect x="324" y="12" width="6" height="382" fill="#ffe9b0" opacity=".85"/>
-   <circle cx="286" cy="206" r="17" fill="#d8b36a" stroke="#5e4212" stroke-width="3"/>
-   <circle cx="286" cy="206" r="6" fill="#8a6a2e"/>
-   <rect x="282" y="198" width="46" height="13" rx="6.5" fill="#e9c877" stroke="#5e4212" stroke-width="2"/>
-   <rect x="128" y="20" width="104" height="24" rx="4" fill="#d8b36a"/>
-   <text x="180" y="37" text-anchor="middle" font-size="15" letter-spacing="4" fill="#3a2a10" font-family="Georgia">STUDY</text></svg>`
+ drawer:`<div class="crop" style="background-image:url(art/room.jpg);background-position:8% 96%"></div>`,
+ cabinet:open=>`<img src="art/cabinet.jpg" alt="Glass cabinet">`,
+ painting:`<div class="crop" style="background-image:url(art/room.jpg);background-position:52% 16%"></div>`,
+ clock:`<div class="crop" style="background-image:url(art/room.jpg);background-position:68% 30%"></div>`,
+ door:`<img src="art/door.jpg" alt="Locked oak door">`
 };
 function flavorArt(glyph,bg){return `<svg viewBox="0 0 420 300"><defs>
   <radialGradient id="fg" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${bg[0]}"/>
@@ -1186,7 +639,7 @@ function openClock(){
 function openSafe(){
   if(state.safeOpen&&!state.ironTaken){
     openModal(`<h2>THE SAFE STANDS OPEN</h2><div class="sub">Inside: one heavy iron key</div>
-     <div class="split"><div class="art">${flavorArt('🗝',['#3d4a58','#10161f'])}</div>
+     <div class="split"><div class="art">${'<img src="art/safe.jpg" alt="Steel safe">'}</div>
      <div><p>On a bed of green baize lies a <b style="color:#f3d894">heavy iron key</b> —
      far too grand for a cabinet. This is a door key. Perhaps, with patience,
      a key for three locks at once.</p>
@@ -1200,14 +653,7 @@ function openSafe(){
   state.code=state.code||'';
   openModal(`<h2>THE STEEL SAFE</h2><div class="sub">Argent &amp; Co. · four-number combination</div>
    <div class="safeWrap">
-     <div class="safeDoor" id="safeDoorArt">
-       <div class="rivet" style="top:14px;left:14px"></div><div class="rivet" style="top:14px;right:14px"></div>
-       <div class="rivet" style="bottom:14px;left:14px"></div><div class="rivet" style="bottom:14px;right:14px"></div>
-       <div class="safeBrand">A R G E N T</div>
-       <div class="wheel" id="safeWheelArt"><div class="hub"></div></div>
-     </div>
-     <div>
-       <div id="safeDisplay">––––</div>
+     <div class="safeDoor" style="background:url(art/safe.jpg) center/cover;border:1px solid rgba(216,179,106,.5)"></div><div><div id="safeDisplay">––––</div>
        <div class="leds" id="safeLeds"><i></i><i></i><i></i><i></i></div>
        <div class="keypad" id="keypad">
          ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
@@ -1273,10 +719,10 @@ function openDoor(){
          <div><b>${name}</b><small>${desc}</small></div>
          ${state.locks[i]?'<span class="st">OPEN ✓</span>'
            :`<button class="btn ${has('ironKey')?'':'ghost'}" data-lock="${i}" style="padding:.5em 1.2em">
-              ${has('ironKey')?'Unlock 🗝':'Locked'}</button>`}
+              ${has('ironKey')?'Unlock':'Locked'}</button>`}
        </div>`).join('')}
        ${all?`<div class="row"><button class="btn" id="btnEscape" style="font-size:1.15em">
-               🌅 Open the door &amp; escape</button></div>`
+               Open the door &amp; escape</button></div>`
             :`<p style="color:#c4b088">${has('ironKey')
                ?'The iron key fits all three — one patient turn at a time.'
                :'Three locks, and not one of them will move without the right key. The way out is kept somewhere in this room.'}</p>`}
