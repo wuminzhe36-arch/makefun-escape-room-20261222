@@ -1,4 +1,4 @@
-# THE SILENT HOUR — Escape Room (v4)
+# THE SILENT HOUR — Escape Room (v6)
 
 [![make.fun](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/wuminzhe36-arch/makefun-escape-room-20261222/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
@@ -27,7 +27,9 @@ are decoys, and three wrong codes lock the keypad for 10 seconds
 (never forever). Inside the safe: a rusty iron key — combine it with the
 oil before the three door locks will turn.
 
-Every clue is copied verbatim into the **journal (J)**. Hints come in
+Every clue is copied verbatim into the **journal (J)**, which also holds a
+**deduction scratchpad** — work the code out in your own words; the journal
+never computes it for you. Hints come in
 **3 escalating tiers** (nudge → stronger → explicit) at rising score cost.
 **Hard mode** (title screen): only 3 hints, double hint cost, harsher time
 penalty, +300 score bonus. Ending rank **S/A/B/C** from time, hints and
@@ -66,3 +68,5 @@ Add `&play=1` to unfreeze a scene and play from it.
 
 Painted art (`game/art/*.jpg`, kept from v2) + inline SVG/CSS; all sound
 synthesised with WebAudio — zero external requests at runtime.
+
+Autosave keeps your place between visits; Continue resumes the room. Progress is stored only in your browser.
